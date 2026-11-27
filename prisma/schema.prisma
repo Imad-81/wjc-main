@@ -105,9 +105,11 @@ model Event {
   displayOrder      Int      @default(0)
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
+  registrations     EventRegistration[]
 
   @@index([tab])
   @@index([filter])
+  @@index([isUpcoming])
   @@index([isFeatured, displayOrder, isoDate])
   @@index([displayOrder])
   @@map("events")
@@ -168,7 +170,7 @@ model NewsletterSubscriber {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@index([email])
+  @@index([isActive, createdAt])
   @@map("newsletter_subscribers")
 }
 
@@ -182,9 +184,28 @@ model EventRegistration {
   locale    String   @default("en")
   notes     String?  @db.Text
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
 
+  @@unique([eventId, email])
   @@index([eventId])
   @@index([slug])
   @@index([email])
   @@map("event_registrations")
+}
+
+model Inquiry {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  program   String
+  message   String?  @db.Text
+  locale    String   @default("en")
+  status    String   @default("new") // "new" | "contacted" | "archived"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+  @@map("inquiries")
 }

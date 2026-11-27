@@ -13,25 +13,30 @@ export const CACHE_TAGS = {
 /**
  * Revalidates all event-related in-memory caches and public route renders.
  */
-export async function revalidateEventsCache(slug?: string) {
+export async function revalidateEventsCache(slug?: string, previousSlug?: string) {
   try {
-    revalidateTag(CACHE_TAGS.EVENTS, "max")
-    revalidateTag(CACHE_TAGS.DASHBOARD, "max")
-    if (slug) {
-      revalidateTag(`event-${slug}`, "max")
+    revalidateTag(CACHE_TAGS.EVENTS, { expire: 0 })
+    revalidateTag(CACHE_TAGS.DASHBOARD, { expire: 0 })
+
+    const slugs = new Set([slug, previousSlug].filter((s): s is string => Boolean(s)))
+    for (const s of slugs) {
+      revalidateTag(`event-${s}`, { expire: 0 })
     }
 
     revalidatePath("/[locale]/events", "page")
     revalidatePath("/events")
+    revalidatePath("/en/events")
     revalidatePath("/ja/events")
     revalidatePath("/[locale]", "page")
     revalidatePath("/")
+    revalidatePath("/en")
     revalidatePath("/ja")
 
-    if (slug) {
-      revalidatePath(`/[locale]/events/${slug}`, "page")
-      revalidatePath(`/events/${slug}`)
-      revalidatePath(`/ja/events/${slug}`)
+    for (const s of slugs) {
+      revalidatePath(`/[locale]/events/${s}`, "page")
+      revalidatePath(`/events/${s}`)
+      revalidatePath(`/en/events/${s}`)
+      revalidatePath(`/ja/events/${s}`)
     }
   } catch (error) {
     console.error("Error revalidating events cache:", error)
@@ -43,8 +48,8 @@ export async function revalidateEventsCache(slug?: string) {
  */
 export async function revalidateGalleryCache() {
   try {
-    revalidateTag(CACHE_TAGS.GALLERY, "max")
-    revalidateTag(CACHE_TAGS.DASHBOARD, "max")
+    revalidateTag(CACHE_TAGS.GALLERY, { expire: 0 })
+    revalidateTag(CACHE_TAGS.DASHBOARD, { expire: 0 })
 
     revalidatePath("/[locale]/gallery", "page")
     revalidatePath("/gallery")
@@ -60,8 +65,8 @@ export async function revalidateGalleryCache() {
  */
 export async function revalidateTeamCache() {
   try {
-    revalidateTag(CACHE_TAGS.TEAM, "max")
-    revalidateTag(CACHE_TAGS.DASHBOARD, "max")
+    revalidateTag(CACHE_TAGS.TEAM, { expire: 0 })
+    revalidateTag(CACHE_TAGS.DASHBOARD, { expire: 0 })
 
     revalidatePath("/[locale]/team", "page")
     revalidatePath("/team")
@@ -77,7 +82,7 @@ export async function revalidateTeamCache() {
  */
 export async function revalidateDashboardCache() {
   try {
-    revalidateTag(CACHE_TAGS.DASHBOARD, "max")
+    revalidateTag(CACHE_TAGS.DASHBOARD, { expire: 0 })
     revalidatePath("/admin")
   } catch (error) {
     console.error("Error revalidating dashboard cache:", error)

@@ -9,7 +9,11 @@ import { signIn } from "@/lib/auth-client"
 export default function LoginForm({ hasUsers }: { hasUsers: boolean }) {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const returnUrl = searchParams.get("returnUrl") || "/admin"
+  const rawReturnUrl = searchParams.get("returnUrl") || "/admin"
+  const returnUrl =
+    rawReturnUrl.startsWith("/admin") && !rawReturnUrl.startsWith("//")
+      ? rawReturnUrl
+      : "/admin"
 
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")

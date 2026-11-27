@@ -118,10 +118,15 @@ function TabsSection({ locale, dict, events }: SectionProps) {
     () => eventList.filter((e) => e.tab === "outreach"),
     [eventList],
   )
+  const delegationEvents = useMemo(
+    () => eventList.filter((e) => e.tab === "delegations"),
+    [eventList],
+  )
   const nextEvents = useMemo(() => {
     const fromDb = eventList.filter((e) => e.tab === "next" || e.isUpcoming)
     if (fromDb.length > 0) {
       return fromDb.map((e) => ({
+        slug: e.slug,
         title: e.title,
         date: e.displayDate,
         category: e.category,
@@ -135,7 +140,7 @@ function TabsSection({ locale, dict, events }: SectionProps) {
             : undefined,
       }))
     }
-    return upcomingEvents
+    return upcomingEvents.map((ue) => ({ ...ue, slug: undefined as string | undefined }))
   }, [eventList])
 
   /*
@@ -489,6 +494,50 @@ function TabsSection({ locale, dict, events }: SectionProps) {
         {/* ── Delegations & Visits tab ── */}
         {active === "delegations" && (
           <div className="flex flex-col">
+            {delegationEvents.length > 0 && (
+              <div className="grid grid-cols-1 gap-6 pb-12 md:grid-cols-2 lg:grid-cols-3">
+                {delegationEvents.map((event, i) => (
+                  <Link
+                    key={event.slug}
+                    href={localizePath(`/events/${event.slug}`, locale)}
+                    className="fade-up"
+                    style={{
+                      opacity: 0,
+                      transitionDelay: `${i * 0.08}s`,
+                      border: "1px solid rgba(35,35,35,0.12)",
+                      overflow: "hidden",
+                      backgroundColor: "rgba(248,247,244,0.50)",
+                      textDecoration: "none",
+                      display: "block",
+                    }}
+                  >
+                    <div
+                      className="image-hover-zoom"
+                      style={{ position: "relative", aspectRatio: "16/9", overflow: "hidden" }}
+                    >
+                      <AppImage
+                        src={event.images?.[0] || "/images/events/kizuna-matsuri/1.webp"}
+                        alt={event.title[locale]}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 33vw"
+                        className="object-cover"
+                      />
+                    </div>
+                    <div style={{ padding: "28px" }}>
+                      <div style={{ fontSize: "10px", letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--theme-accent)", marginBottom: "12px" }}>
+                        {event.category[locale]} · {event.displayDate[locale]}
+                      </div>
+                      <h3 className="font-serif" style={{ fontSize: "20px", fontWeight: 600, lineHeight: 1.3, marginBottom: "12px", color: "#232323" }}>
+                        {event.title[locale]}
+                      </h3>
+                      <p style={{ fontSize: "13px", lineHeight: 1.7, fontWeight: 400, color: "#333333" }}>
+                        {event.description[locale]}
+                      </p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
             {delegations.map((d, i) => (
               <div
                 key={d.org.en}
@@ -673,30 +722,51 @@ function TabsSection({ locale, dict, events }: SectionProps) {
                 </p>
                 {/* A bespoke `status` is always something worth noticing, so
                     it takes the accent treatment like an open registration. */}
-                <span
-                  style={{
-                    display: "inline-block",
-                    fontSize: "10px",
-                    letterSpacing: "0.1em",
-                    textTransform: "uppercase",
-                    padding: "5px 14px",
-                    border: "1px solid",
-                    borderColor:
-                      event.status || event.registrationOpen
-                        ? "var(--theme-accent)"
-                        : "rgba(35,35,35,0.2)",
-                    color:
-                      event.status || event.registrationOpen
-                        ? "var(--theme-accent)"
-                        : "#5B5B5B",
-                  }}
-                >
-                  {event.status
-                    ? event.status[locale]
-                    : event.registrationOpen
-                      ? dict.events.upcoming.open
-                      : dict.events.upcoming.soon}
-                </span>
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <span
+                    style={{
+                      display: "inline-block",
+                      fontSize: "10px",
+                      letterSpacing: "0.1em",
+                      textTransform: "uppercase",
+                      padding: "5px 14px",
+                      border: "1px solid",
+                      borderColor:
+                        event.status || event.registrationOpen
+                          ? "var(--theme-accent)"
+                          : "rgba(35,35,35,0.2)",
+                      color:
+                        event.status || event.registrationOpen
+                          ? "var(--theme-accent)"
+                          : "#5B5B5B",
+                    }}
+                  >
+                    {event.status
+                      ? event.status[locale]
+                      : event.registrationOpen
+                        ? dict.events.upcoming.open
+                        : dict.events.upcoming.soon}
+                  </span>
+                  {event.slug && (
+                    <Link
+                      href={localizePath(`/events/${event.slug}`, locale)}
+                      style={{
+                        fontSize: "12px",
+                        letterSpacing: "0.08em",
+                        textTransform: "uppercase",
+                        fontWeight: 600,
+                        color: "var(--theme-accent)",
+                        textDecoration: "none",
+                      }}
+                    >
+                      {event.registrationOpen
+                        ? locale === "ja"
+                          ? "詳細・参加登録 →"
+                          : "Details & RSVP →"
+                        : `${dict.common.viewDetails} →`}
+                    </Link>
+                  )}
+                </div>
               </div>
             ))}
           </div>

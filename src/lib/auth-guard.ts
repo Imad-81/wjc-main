@@ -19,6 +19,16 @@ export async function requireAdminSession() {
       }
     }
 
+    if (session.user.role !== "admin") {
+      return {
+        error: NextResponse.json(
+          { error: "Forbidden: Administrator privileges required" },
+          { status: 403 }
+        ),
+        session: null,
+      }
+    }
+
     return { error: null, session }
   } catch (err) {
     console.error("Auth guard error:", err)

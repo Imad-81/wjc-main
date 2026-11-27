@@ -10,6 +10,7 @@ import {
   Mail,
   Download,
   Ticket,
+  MessageSquare,
 } from "lucide-react"
 import SyncArchiveButton from "./sync-archive-button"
 import { CACHE_TAGS } from "@/lib/cache"
@@ -30,6 +31,7 @@ const getDashboardCounts = unstable_cache(
         studentsTotal,
         subscribersTotal,
         registrationsTotal,
+        inquiriesTotal,
       ] = await Promise.all([
         prisma.event.count({ where: { isUpcoming: false } }),
         prisma.event.count({ where: { isUpcoming: true } }),
@@ -38,6 +40,7 @@ const getDashboardCounts = unstable_cache(
         prisma.teamMember.count({ where: { category: "student" } }),
         prisma.newsletterSubscriber.count(),
         prisma.eventRegistration.count(),
+        prisma.inquiry.count(),
       ])
 
       return {
@@ -48,6 +51,7 @@ const getDashboardCounts = unstable_cache(
         teamStudents: studentsTotal,
         subscribers: subscribersTotal,
         registrations: registrationsTotal,
+        inquiries: inquiriesTotal,
       }
     } catch (err) {
       console.error("Error loading dashboard counts:", err)
@@ -59,6 +63,7 @@ const getDashboardCounts = unstable_cache(
         teamStudents: 0,
         subscribers: 0,
         registrations: 0,
+        inquiries: 0,
       }
     }
   },
@@ -218,10 +223,18 @@ export default async function AdminDashboardPage() {
               <Download size={13} />
               <span>RSVPs CSV</span>
             </a>
+            <a
+              href="/api/admin/inquiries?format=csv&type=inquiries"
+              download
+              className="inline-flex items-center gap-2 px-3 py-2 rounded bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-neutral-200 text-xs font-mono transition-colors"
+            >
+              <Download size={13} />
+              <span>Inquiries CSV</span>
+            </a>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="p-4 rounded bg-[#0A0A0A] border border-white/[0.05] flex items-center justify-between">
             <div>
               <p className="text-xs font-mono text-neutral-400 uppercase">Newsletter Subscribers</p>
@@ -239,6 +252,16 @@ export default async function AdminDashboardPage() {
             </div>
             <div className="w-10 h-10 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
               <Ticket size={18} />
+            </div>
+          </div>
+
+          <div className="p-4 rounded bg-[#0A0A0A] border border-white/[0.05] flex items-center justify-between">
+            <div>
+              <p className="text-xs font-mono text-neutral-400 uppercase">Program Inquiries</p>
+              <div className="text-2xl font-serif text-[#F7F5F0] mt-1">{counts.inquiries}</div>
+            </div>
+            <div className="w-10 h-10 rounded-full bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-400">
+              <MessageSquare size={18} />
             </div>
           </div>
         </div>

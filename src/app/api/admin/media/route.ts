@@ -4,8 +4,42 @@ import path from "path"
 import { requireAdminSession } from "@/lib/auth-guard"
 import { prisma } from "@/lib/prisma"
 import { listR2Objects, deleteFromR2, isR2Configured } from "@/lib/r2"
+import { handleApiError, parseJsonBody } from "@/lib/api-errors"
+import {
+  ALLOWED_IMAGE_EXTENSIONS,
+  ALLOWED_MEDIA_FOLDERS,
+  isAllowedMediaFolder,
+} from "@/lib/media-utils"
 
-const ALLOWED_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp", ".avif", ".gif"])
+function resolveSafeR2Key(url: string): string | null {
+  const r2PublicBase = (process.env.R2_PUBLIC_URL || "").replace(/\/+$/, "")
+
+  let key = ""
+  if (url.startsWith("http://") || url.startsWith("https://")) {
+    if (!r2PublicBase || !url.startsWith(`${r2PublicBase}/`)) {
+      return null
+    }
+    key = url.slice(r2PublicBase.length + 1)
+  } else if (url.startsWith("/api/media/")) {
+    key = url.slice("/api/media/".length)
+  } else if (url.startsWith("/images/")) {
+    key = url.slice("/images/".length)
+  } else {
+    return null
+  }
+
+  const normalized = key.replace(/^\/+/, "")
+  if (!normalized || normalized.includes("..")) {
+    return null
+  }
+
+  const topFolder = normalized.split("/")[0]
+  if (!isAllowedMediaFolder(topFolder)) {
+    return null
+  }
+
+  return normalized
+}
 
 async function checkMediaReferences(url: string): Promise<string[]> {
   const candidates = new Set<string>([url])
@@ -17,6 +51,7 @@ async function checkMediaReferences(url: string): Promise<string[]> {
       const subPath = parsed.pathname.replace(/^\/+/, "")
       candidates.add(`/${subPath}`)
       candidates.add(`/images/${subPath}`)
+      candidates.add(`/api/media/${subPath}`)
     } catch {
       // ignore parse error
     }
@@ -24,6 +59,15 @@ async function checkMediaReferences(url: string): Promise<string[]> {
     const rawPath = url.replace(/^\/images\//, "")
     candidates.add(`/${rawPath}`)
     candidates.add(rawPath)
+    candidates.add(`/api/media/${rawPath}`)
+    if (process.env.R2_PUBLIC_URL) {
+      candidates.add(`${process.env.R2_PUBLIC_URL.replace(/\/+$/, "")}/${rawPath}`)
+    }
+  } else if (url.startsWith("/api/media/")) {
+    const rawPath = url.replace(/^\/api\/media\//, "")
+    candidates.add(`/${rawPath}`)
+    candidates.add(rawPath)
+    candidates.add(`/images/${rawPath}`)
     if (process.env.R2_PUBLIC_URL) {
       candidates.add(`${process.env.R2_PUBLIC_URL.replace(/\/+$/, "")}/${rawPath}`)
     }
@@ -33,30 +77,22 @@ async function checkMediaReferences(url: string): Promise<string[]> {
 
   const [referencingEvents, referencingPosters, referencingGallery, referencingTeam] = await Promise.all([
     prisma.event.findMany({
-      where: {
-        images: { hasSome: candidateList },
-      },
+      where: { images: { hasSome: candidateList } },
       select: { titleEn: true, slug: true },
       take: 5,
     }),
     prisma.event.findMany({
-      where: {
-        posterSrc: { in: candidateList },
-      },
+      where: { posterSrc: { in: candidateList } },
       select: { titleEn: true, slug: true },
       take: 5,
     }),
     prisma.galleryItem.findMany({
-      where: {
-        src: { in: candidateList },
-      },
+      where: { src: { in: candidateList } },
       select: { titleEn: true },
       take: 5,
     }),
     prisma.teamMember.findMany({
-      where: {
-        image: { in: candidateList },
-      },
+      where: { image: { in: candidateList } },
       select: { name: true },
       take: 5,
     }),
@@ -77,7 +113,16 @@ export async function GET(request: NextRequest) {
     if (authError) return authError
 
     const { searchParams } = new URL(request.url)
-    const folderFilter = searchParams.get("folder") || ""
+    const rawFolderFilter = (searchParams.get("folder") || "").trim()
+
+    if (rawFolderFilter && !isAllowedMediaFolder(rawFolderFilter)) {
+      return NextResponse.json(
+        { error: "Invalid media folder filter" },
+        { status: 400 }
+      )
+    }
+
+    const folderFilter = rawFolderFilter
 
     const mediaMap = new Map<
       string,
@@ -101,7 +146,7 @@ export async function GET(request: NextRequest) {
 
     // 2. Scan local filesystem in public/images/ (legacy assets)
     const basePublicDir = path.join(process.cwd(), "public", "images")
-    const foldersToScan = folderFilter ? [folderFilter] : ["events", "gallery", "team", "uploads", "hero-banner"]
+    const foldersToScan = folderFilter ? [folderFilter] : [...ALLOWED_MEDIA_FOLDERS]
 
     for (const f of foldersToScan) {
       const folderPath = path.join(basePublicDir, f)
@@ -110,7 +155,7 @@ export async function GET(request: NextRequest) {
         for (const file of files) {
           if (file.isFile()) {
             const ext = path.extname(file.name).toLowerCase()
-            if (ALLOWED_EXTENSIONS.has(ext)) {
+            if (ALLOWED_IMAGE_EXTENSIONS.has(ext)) {
               const filePath = path.join(folderPath, file.name)
               const fileStat = await stat(filePath)
               const localKey = `${f}/${file.name}`
@@ -132,7 +177,7 @@ export async function GET(request: NextRequest) {
               for (const sf of subFiles) {
                 if (sf.isFile()) {
                   const ext = path.extname(sf.name).toLowerCase()
-                  if (ALLOWED_EXTENSIONS.has(ext)) {
+                  if (ALLOWED_IMAGE_EXTENSIONS.has(ext)) {
                     const filePath = path.join(subFolderPath, sf.name)
                     const fileStat = await stat(filePath)
                     const localKey = `${f}/${file.name}/${sf.name}`
@@ -164,8 +209,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ success: true, items })
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Failed to scan media"
-    return NextResponse.json({ error: message }, { status: 500 })
+    return handleApiError(error, "Failed to scan media")
   }
 }
 
@@ -174,11 +218,19 @@ export async function DELETE(request: NextRequest) {
     const { error: authError } = await requireAdminSession()
     if (authError) return authError
 
-    const body = await request.json()
-    const url = body.url as string | undefined
+    const body = (await parseJsonBody(request)) as { url?: unknown }
+    const url = typeof body?.url === "string" ? body.url.trim() : ""
 
     if (!url) {
       return NextResponse.json({ error: "Invalid image URL" }, { status: 400 })
+    }
+
+    const safeR2Key = resolveSafeR2Key(url)
+    if (!safeR2Key) {
+      return NextResponse.json(
+        { error: "URL is outside allowed media storage paths" },
+        { status: 400 }
+      )
     }
 
     // 1. Strict Referential Integrity Check
@@ -193,40 +245,35 @@ export async function DELETE(request: NextRequest) {
     }
 
     let deletedFromR2 = false
+    let deletedLocal = false
 
-    // 2. If it is an R2 URL or R2 is configured, attempt R2 deletion
+    // 2. If R2 is configured, delete from R2 and fail on unexpected storage errors
     if (isR2Configured) {
       try {
-        let r2Key = ""
-        if (url.startsWith("http")) {
-          const parsed = new URL(url)
-          r2Key = parsed.pathname.replace(/^\/+/, "")
-        } else if (url.startsWith("/api/media/")) {
-          r2Key = url.replace(/^\/api\/media\//, "")
-        } else if (url.startsWith("/images/")) {
-          r2Key = url.replace(/^\/images\//, "")
+        await deleteFromR2(safeR2Key)
+        deletedFromR2 = true
+      } catch (r2Err: unknown) {
+        const err = r2Err as { name?: string }
+        if (err.name !== "NoSuchKey") {
+          throw r2Err
         }
-
-        if (r2Key) {
-          await deleteFromR2(r2Key)
-          deletedFromR2 = true
-        }
-      } catch (r2Err) {
-        console.warn("R2 deletion skipped or failed:", r2Err)
       }
     }
 
-    // 3. If local file exists, remove it safely
+    // 3. If local file exists inside public/images/, remove it safely
     if (url.startsWith("/images/")) {
       const basePublicDir = path.resolve(process.cwd(), "public", "images")
-      const relativeParts = url.replace(/^\/images\//, "").split("/").filter(Boolean)
-      const targetFilePath = path.resolve(basePublicDir, ...relativeParts)
+      const targetFilePath = path.resolve(basePublicDir, safeR2Key)
 
-      if (targetFilePath.startsWith(basePublicDir)) {
+      if (targetFilePath.startsWith(`${basePublicDir}${path.sep}`)) {
         try {
           await unlink(targetFilePath)
-        } catch {
-          // File might not exist locally if it was purely on R2
+          deletedLocal = true
+        } catch (fsErr: unknown) {
+          const code = (fsErr as NodeJS.ErrnoException)?.code
+          if (code !== "ENOENT") {
+            throw fsErr
+          }
         }
       }
     }
@@ -234,11 +281,9 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({
       success: true,
       message: "File deleted successfully",
-      storage: deletedFromR2 ? "r2" : "local",
+      storage: deletedFromR2 ? "r2" : deletedLocal ? "local" : "none",
     })
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Failed to delete file"
-    console.error("Media delete error:", error)
-    return NextResponse.json({ error: message }, { status: 500 })
+    return handleApiError(error, "Failed to delete file")
   }
 }

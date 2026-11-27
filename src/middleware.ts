@@ -44,10 +44,6 @@ export function middleware(request: NextRequest) {
       return NextResponse.redirect(loginUrl)
     }
 
-    if (isAuthPage && sessionCookie && pathname === "/admin/login") {
-      return NextResponse.redirect(new URL("/admin", request.url))
-    }
-
     const requestHeaders = new Headers(request.headers)
     requestHeaders.set("x-pathname", pathname)
     return NextResponse.next({

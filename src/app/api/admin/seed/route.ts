@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server"
+import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { pastEvents } from "@/data/events"
 import { upcomingEvents } from "@/data/events-extra"
@@ -6,13 +6,35 @@ import { galleryImages } from "@/data/gallery"
 import { faculty, studentLeadership } from "@/data/team"
 import { requireAdminSession } from "@/lib/auth-guard"
 import { revalidateAllCache } from "@/lib/cache"
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
+import { handleApiError } from "@/lib/api-errors"
 
-export async function POST() {
+function toCleanSlug(prefix: string, title: string): string {
+  const base = title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+  return `${prefix}-${base}`
+}
+
+export async function POST(request: NextRequest) {
   try {
     const { error: authError } = await requireAdminSession()
     if (authError) return authError
 
-    // 1. Seed Flagship / Past Events
+    const clientIp = getClientIp(request)
+    const limit = checkRateLimit(`admin-seed:${clientIp}`, {
+      limit: 5,
+      windowMs: 60 * 1000,
+    })
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: "Archive sync was triggered recently. Please wait a minute." },
+        { status: 429 }
+      )
+    }
+
+    // 1. Seed Flagship / Past Events (insert missing entries only)
     const eventsData = pastEvents.map((e, i) => ({
       slug: e.slug,
       tab: e.tab,
@@ -40,7 +62,7 @@ export async function POST() {
 
     // 2. Seed Upcoming Events
     const upcomingData = upcomingEvents.map((ue, i) => ({
-      slug: `upcoming-${ue.title.en.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+      slug: toCleanSlug("upcoming", ue.title.en),
       tab: "next",
       filter: "academic",
       isoDate: "2026-08-24",
@@ -63,7 +85,7 @@ export async function POST() {
       displayOrder: 100 + i,
     }))
 
-    await prisma.event.createMany({
+    const insertedEvents = await prisma.event.createMany({
       data: [...eventsData, ...upcomingData],
       skipDuplicates: true,
     })
@@ -83,12 +105,12 @@ export async function POST() {
       displayOrder: i,
     }))
 
-    await prisma.galleryItem.createMany({
+    const insertedGallery = await prisma.galleryItem.createMany({
       data: galleryData,
       skipDuplicates: true,
     })
 
-    // 4. Seed Faculty
+    // 4. Seed Faculty & Students
     const facultyData = faculty.map((m, i) => ({
       id: m.id,
       name: m.name,
@@ -106,7 +128,6 @@ export async function POST() {
       displayOrder: i,
     }))
 
-    // 5. Seed Students
     const studentData = studentLeadership.map((m, i) => ({
       id: m.id,
       name: m.name,
@@ -122,29 +143,35 @@ export async function POST() {
       displayOrder: 50 + i,
     }))
 
-    await prisma.teamMember.createMany({
+    const insertedTeam = await prisma.teamMember.createMany({
       data: [...facultyData, ...studentData],
       skipDuplicates: true,
     })
 
-    const counts = {
-      events: await prisma.event.count(),
-      gallery: await prisma.galleryItem.count(),
-      team: await prisma.teamMember.count(),
-    }
+    const [eventsCount, galleryCount, teamCount] = await Promise.all([
+      prisma.event.count(),
+      prisma.galleryItem.count(),
+      prisma.teamMember.count(),
+    ])
 
-    // Revalidate all public in-memory cache and routes
     await revalidateAllCache()
 
     return NextResponse.json({
       success: true,
-      message: `Database sync complete. Total items: ${counts.events} events, ${counts.gallery} gallery photos, and ${counts.team} team members.`,
-      counts,
+      inserted: {
+        events: insertedEvents.count,
+        gallery: insertedGallery.count,
+        team: insertedTeam.count,
+      },
+      counts: {
+        events: eventsCount,
+        gallery: galleryCount,
+        team: teamCount,
+      },
+      message: `Archive sync complete: inserted ${insertedEvents.count} events, ${insertedGallery.count} gallery photos, and ${insertedTeam.count} team members (totals: ${eventsCount} / ${galleryCount} / ${teamCount}).`,
     })
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Seeding failed"
-    console.error("Seed error:", error)
-    return NextResponse.json({ error: message }, { status: 500 })
+    return handleApiError(error, "Seeding failed")
   }
 }
 
@@ -153,14 +180,16 @@ export async function GET() {
     const { error: authError } = await requireAdminSession()
     if (authError) return authError
 
-    const eventsCount = await prisma.event.count()
-    const galleryCount = await prisma.galleryItem.count()
-    const teamCount = await prisma.teamMember.count()
+    const [eventsCount, galleryCount, teamCount] = await Promise.all([
+      prisma.event.count(),
+      prisma.galleryItem.count(),
+      prisma.teamMember.count(),
+    ])
     return NextResponse.json({
       seeded: eventsCount > 0 || galleryCount > 0 || teamCount > 0,
       counts: { events: eventsCount, gallery: galleryCount, team: teamCount },
     })
   } catch (error: unknown) {
-    return NextResponse.json({ seeded: false, error: (error as Error).message }, { status: 500 })
+    return handleApiError(error, "Failed to check seed status")
   }
 }

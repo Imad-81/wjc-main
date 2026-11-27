@@ -3,11 +3,17 @@ import { prismaAdapter } from "better-auth/adapters/prisma"
 import { prisma } from "@/lib/prisma"
 
 export const auth = betterAuth({
+  secret: process.env.BETTER_AUTH_SECRET,
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
   emailAndPassword: {
     enabled: true,
+  },
+  rateLimit: {
+    enabled: true,
+    window: 60,
+    max: 30,
   },
   trustedOrigins: [
     "http://localhost:3000",

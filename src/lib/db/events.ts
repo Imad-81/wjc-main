@@ -93,6 +93,12 @@ async function fetchEventBySlugFromDb(slug: string): Promise<Event | undefined> 
         posterSrc: e.posterSrc || undefined,
       }
     }
+
+    // If the events table is completely unseeded, fall back to static archive
+    const totalCount = await prisma.event.count()
+    if (totalCount === 0) {
+      return pastEvents.find((event) => event.slug === slug)
+    }
     return undefined
   } catch (err) {
     console.error(`Error fetching event by slug "${slug}", falling back to static disaster-recovery data:`, err)
@@ -100,18 +106,18 @@ async function fetchEventBySlugFromDb(slug: string): Promise<Event | undefined> 
   }
 }
 
+const getCachedEventBySlug = unstable_cache(
+  fetchEventBySlugFromDb,
+  ["public-event-slug"],
+  {
+    tags: [CACHE_TAGS.EVENTS],
+    revalidate: 3600,
+  }
+)
+
 /**
  * Cached event detail by slug (in-memory, TTL: 1 hr, purged on-demand).
  */
 export async function getEventBySlug(slug: string): Promise<Event | undefined> {
-  const getCachedEvent = unstable_cache(
-    () => fetchEventBySlugFromDb(slug),
-    ["public-event-slug", slug],
-    {
-      tags: [CACHE_TAGS.EVENTS, `event-${slug}`],
-      revalidate: 3600,
-    }
-  )
-
-  return getCachedEvent()
+  return getCachedEventBySlug(slug)
 }

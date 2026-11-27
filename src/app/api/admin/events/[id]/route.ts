@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma"
 import { requireAdminSession } from "@/lib/auth-guard"
 import { revalidateEventsCache } from "@/lib/cache"
 import { eventUpdateSchema } from "@/lib/validations"
-import { handleApiError } from "@/lib/api-errors"
+import { handleApiError, parseJsonBody } from "@/lib/api-errors"
 
 export async function PUT(
   request: NextRequest,
@@ -14,43 +14,77 @@ export async function PUT(
     if (authError) return authError
 
     const { id } = await params
-    const body = await request.json()
+    const body = await parseJsonBody(request)
     const validated = eventUpdateSchema.parse(body)
 
-    const updated = await prisma.event.update({
+    const existing = await prisma.event.findUnique({
       where: { id },
-      data: {
-        slug: validated.slug ? validated.slug.trim().toLowerCase() : undefined,
-        tab: validated.tab,
-        filter: validated.filter,
-        isoDate: validated.isoDate,
-        displayDateEn: validated.displayDateEn,
-        displayDateJa: validated.displayDateJa,
-        categoryEn: validated.categoryEn,
-        categoryJa: validated.categoryJa,
-        titleEn: validated.titleEn,
-        titleJa: validated.titleJa,
-        descriptionEn: validated.descriptionEn,
-        descriptionJa: validated.descriptionJa,
-        fullDescriptionEn: validated.fullDescriptionEn,
-        fullDescriptionJa: validated.fullDescriptionJa,
-        images: validated.images,
-        locationEn: validated.locationEn,
-        locationJa: validated.locationJa,
-        timeEn: validated.timeEn,
-        timeJa: validated.timeJa,
-        isUpcoming: validated.isUpcoming,
-        registrationOpen: validated.registrationOpen,
-        isFeatured: validated.isFeatured,
-        statusEn: validated.statusEn,
-        statusJa: validated.statusJa,
-        posterSrc: validated.posterSrc,
-        displayOrder: validated.displayOrder,
-      },
+      select: { id: true, slug: true, tab: true },
     })
 
-    // Revalidate public cache and routes
-    await revalidateEventsCache(updated.slug)
+    if (!existing) {
+      return NextResponse.json(
+        { error: "The requested record was not found or has already been deleted.", code: "NOT_FOUND" },
+        { status: 404 }
+      )
+    }
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const targetTab = validated.tab ?? existing.tab
+      if (validated.isFeatured === true) {
+        await tx.event.updateMany({
+          where: { id: { not: id }, tab: targetTab, isFeatured: true },
+          data: { isFeatured: false },
+        })
+      }
+
+      const event = await tx.event.update({
+        where: { id },
+        data: {
+          slug: validated.slug,
+          tab: validated.tab,
+          filter: validated.filter,
+          isoDate: validated.isoDate,
+          displayDateEn: validated.displayDateEn,
+          displayDateJa: validated.displayDateJa,
+          categoryEn: validated.categoryEn,
+          categoryJa: validated.categoryJa,
+          titleEn: validated.titleEn,
+          titleJa: validated.titleJa,
+          descriptionEn: validated.descriptionEn,
+          descriptionJa: validated.descriptionJa,
+          fullDescriptionEn: validated.fullDescriptionEn,
+          fullDescriptionJa: validated.fullDescriptionJa,
+          images: validated.images,
+          locationEn: validated.locationEn,
+          locationJa: validated.locationJa,
+          timeEn: validated.timeEn,
+          timeJa: validated.timeJa,
+          isUpcoming: validated.isUpcoming,
+          registrationOpen: validated.registrationOpen,
+          isFeatured: validated.isFeatured,
+          statusEn: validated.statusEn,
+          statusJa: validated.statusJa,
+          posterSrc: validated.posterSrc === "" ? null : validated.posterSrc,
+          displayOrder: validated.displayOrder,
+        },
+      })
+
+      if (validated.slug && validated.slug !== existing.slug) {
+        await tx.eventRegistration.updateMany({
+          where: { eventId: id },
+          data: { slug: event.slug },
+        })
+      }
+
+      return event
+    })
+
+    // Revalidate both new and previous slug caches/routes
+    await revalidateEventsCache(
+      updated.slug,
+      updated.slug !== existing.slug ? existing.slug : undefined
+    )
 
     return NextResponse.json({ success: true, event: updated })
   } catch (error: unknown) {

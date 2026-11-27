@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { newsletterSubscribeSchema } from "@/lib/validations"
-import { checkRateLimit } from "@/lib/rate-limit"
-import { handleApiError } from "@/lib/api-errors"
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
+import { handleApiError, parseJsonBody } from "@/lib/api-errors"
+import { revalidateDashboardCache } from "@/lib/cache"
 
 export async function POST(request: NextRequest) {
   try {
-    const clientIp = request.headers.get("x-forwarded-for") || "unknown"
+    const clientIp = getClientIp(request)
     const limit = checkRateLimit(`newsletter:${clientIp}`, {
       limit: 6,
       windowMs: 60 * 1000,
@@ -18,9 +19,9 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const body = await request.json()
+    const body = await parseJsonBody(request)
     const validated = newsletterSubscribeSchema.parse(body)
-    const normalizedEmail = validated.email.toLowerCase().trim()
+    const normalizedEmail = validated.email
 
     await prisma.newsletterSubscriber.upsert({
       where: { email: normalizedEmail },
@@ -34,6 +35,8 @@ export async function POST(request: NextRequest) {
         isActive: true,
       },
     })
+
+    await revalidateDashboardCache()
 
     return NextResponse.json({
       success: true,

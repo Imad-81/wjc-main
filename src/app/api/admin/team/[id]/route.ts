@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma"
 import { requireAdminSession } from "@/lib/auth-guard"
 import { revalidateTeamCache } from "@/lib/cache"
 import { teamUpdateSchema } from "@/lib/validations"
-import { handleApiError } from "@/lib/api-errors"
+import { handleApiError, parseJsonBody } from "@/lib/api-errors"
 
 export async function PUT(
   request: NextRequest,
@@ -14,13 +14,13 @@ export async function PUT(
     if (authError) return authError
 
     const { id } = await params
-    const body = await request.json()
+    const body = await parseJsonBody(request)
     const validated = teamUpdateSchema.parse(body)
 
     const updated = await prisma.teamMember.update({
       where: { id },
       data: {
-        name: validated.name?.trim(),
+        name: validated.name,
         roleEn: validated.roleEn,
         roleJa: validated.roleJa,
         subtitleEn: validated.subtitleEn,

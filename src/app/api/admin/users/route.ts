@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { requireAdminSession } from "@/lib/auth-guard"
 import { hashPassword } from "better-auth/crypto"
-import { checkRateLimit } from "@/lib/rate-limit"
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
+import { adminUserCreateSchema, adminUserDeleteSchema } from "@/lib/validations"
+import { handleApiError, parseJsonBody } from "@/lib/api-errors"
 
 export const dynamic = "force-dynamic"
 
@@ -24,8 +26,7 @@ export async function GET() {
 
     return NextResponse.json({ success: true, users })
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Failed to fetch users"
-    return NextResponse.json({ error: message }, { status: 500 })
+    return handleApiError(error, "Failed to fetch users")
   }
 }
 
@@ -35,7 +36,7 @@ export async function POST(request: NextRequest) {
     if (authError) return authError
 
     // Rate limit account creation to 10 per hour per IP
-    const clientIp = request.headers.get("x-forwarded-for") || "unknown"
+    const clientIp = getClientIp(request)
     const limit = checkRateLimit(`admin-user-create:${clientIp}`, {
       limit: 10,
       windowMs: 60 * 60 * 1000,
@@ -47,27 +48,9 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const body = await request.json()
-    const { name, email, password } = body
+    const body = await parseJsonBody(request)
+    const { name, email: normalizedEmail, password } = adminUserCreateSchema.parse(body)
 
-    if (!name || typeof name !== "string" || name.trim().length === 0) {
-      return NextResponse.json({ error: "Administrator name is required" }, { status: 400 })
-    }
-
-    if (!email || typeof email !== "string" || !email.includes("@")) {
-      return NextResponse.json({ error: "Valid email address is required" }, { status: 400 })
-    }
-
-    if (!password || typeof password !== "string" || password.length < 8) {
-      return NextResponse.json(
-        { error: "Password must be at least 8 characters long" },
-        { status: 400 }
-      )
-    }
-
-    const normalizedEmail = email.toLowerCase().trim()
-
-    // Check if user already exists
     const existing = await prisma.user.findUnique({
       where: { email: normalizedEmail },
     })
@@ -80,11 +63,10 @@ export async function POST(request: NextRequest) {
 
     const hashedPassword = await hashPassword(password)
 
-    // Create user and credentials account in a transaction
     const newUser = await prisma.$transaction(async (tx) => {
       const u = await tx.user.create({
         data: {
-          name: name.trim(),
+          name,
           email: normalizedEmail,
           emailVerified: true,
           role: "admin",
@@ -115,9 +97,7 @@ export async function POST(request: NextRequest) {
       message: `Administrator "${name}" provisioned successfully by ${session?.user?.email || "admin"}.`,
     })
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Failed to create administrator"
-    console.error("Admin user creation error:", error)
-    return NextResponse.json({ error: message }, { status: 500 })
+    return handleApiError(error, "Failed to create administrator")
   }
 }
 
@@ -126,14 +106,9 @@ export async function DELETE(request: NextRequest) {
     const { error: authError, session } = await requireAdminSession()
     if (authError) return authError
 
-    const body = await request.json()
-    const { id } = body
+    const body = await parseJsonBody(request)
+    const { id } = adminUserDeleteSchema.parse(body)
 
-    if (!id || typeof id !== "string") {
-      return NextResponse.json({ error: "User ID is required" }, { status: 400 })
-    }
-
-    // Safety checks
     if (session?.user?.id === id) {
       return NextResponse.json(
         { error: "You cannot delete your own active administrator account." },
@@ -158,7 +133,6 @@ export async function DELETE(request: NextRequest) {
       message: `Administrator "${deleted.name}" removed successfully.`,
     })
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Failed to delete administrator"
-    return NextResponse.json({ error: message }, { status: 500 })
+    return handleApiError(error, "Failed to delete administrator")
   }
 }

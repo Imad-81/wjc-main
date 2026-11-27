@@ -49,37 +49,47 @@ export default function InterestForm({
     program: "",
     message: "",
   })
+  const [submitting, setSubmitting] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [submitted, setSubmitted] = useState(false)
 
   const t = dict.joinUs.interest
 
-  const programLabels: Record<string, string> = {
-    "jlpt-n5": t.optionN5,
-    "jlpt-n4": t.optionN4,
-    cultural: t.optionCultural,
-    both: t.optionBoth,
-  }
-
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
+    setSubmitting(true)
+    setErrorMessage(null)
 
-    const subject = encodeURIComponent(
-      locale === "ja"
-        ? `参加のご相談 — ${form.name}`
-        : `Expression of interest — ${form.name}`,
-    )
-    const body = encodeURIComponent(
-      [
-        `${locale === "ja" ? "お名前" : "Name"}: ${form.name}`,
-        `${locale === "ja" ? "メール" : "Email"}: ${form.email}`,
-        `${t.selectLabel}: ${programLabels[form.program] ?? "—"}`,
-        "",
-        form.message,
-      ].join("\n"),
-    )
-
-    window.location.href = `mailto:${dict.common.email}?subject=${subject}&body=${body}`
-    setSubmitted(true)
+    try {
+      const res = await fetch("/api/inquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: form.name,
+          email: form.email,
+          program: form.program,
+          message: form.message || undefined,
+          locale,
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok || !data.success) {
+        throw new Error(
+          data.error ||
+            (locale === "ja"
+              ? "送信に失敗しました。もう一度お試しください。"
+              : "Failed to submit your inquiry. Please try again.")
+        )
+      }
+      setSubmitted(true)
+    } catch (err: unknown) {
+      setErrorMessage(
+        (err as Error).message ||
+          (locale === "ja" ? "通信エラーが発生しました。" : "A network error occurred.")
+      )
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   // Cultural-only interest goes to the community form; anything involving
@@ -180,6 +190,20 @@ export default function InterestForm({
       </p>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+        {errorMessage && (
+          <div
+            role="alert"
+            style={{
+              padding: "12px 16px",
+              border: "1px solid rgba(244,63,94,0.4)",
+              backgroundColor: "rgba(136,19,55,0.25)",
+              color: "#fecdd3",
+              fontSize: "13px",
+            }}
+          >
+            {errorMessage}
+          </div>
+        )}
         <div>
           <label htmlFor="join-name" style={LABEL_STYLE}>
             {t.nameLabel}
@@ -260,6 +284,7 @@ export default function InterestForm({
 
         <button
           type="submit"
+          disabled={submitting}
           className="btn-lift"
           style={{
             backgroundColor: "var(--theme-accent)",
@@ -271,11 +296,12 @@ export default function InterestForm({
             textTransform: "uppercase",
             fontFamily: "var(--font-dm-sans)",
             border: "none",
-            cursor: "pointer",
+            cursor: submitting ? "not-allowed" : "pointer",
+            opacity: submitting ? 0.7 : 1,
             width: "100%",
           }}
         >
-          {t.cta} →
+          {submitting ? (locale === "ja" ? "送信中..." : "Submitting...") : `${t.cta} →`}
         </button>
       </form>
     </div>

@@ -1,35 +1,31 @@
-import { NextResponse } from "next/server"
+import { NextRequest, NextResponse } from "next/server"
 import { readdir, readFile, stat } from "fs/promises"
 import path from "path"
 import { requireAdminSession } from "@/lib/auth-guard"
 import { isR2Configured, r2Client } from "@/lib/r2"
 import { HeadObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3"
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
+import { handleApiError } from "@/lib/api-errors"
+import { ALLOWED_IMAGE_EXTENSIONS, getImageMimeType } from "@/lib/media-utils"
 
 const R2_BUCKET = process.env.R2_BUCKET_NAME || "wjc-main-website"
-const ALLOWED_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".avif", ".gif"]
 
-function getMimeType(ext: string): string {
-  switch (ext.toLowerCase()) {
-    case ".jpg":
-    case ".jpeg":
-      return "image/jpeg"
-    case ".png":
-      return "image/png"
-    case ".webp":
-      return "image/webp"
-    case ".avif":
-      return "image/avif"
-    case ".gif":
-      return "image/gif"
-    default:
-      return "application/octet-stream"
-  }
-}
-
-export async function POST() {
+export async function POST(request: NextRequest) {
   try {
     const { error: authError } = await requireAdminSession()
     if (authError) return authError
+
+    const clientIp = getClientIp(request)
+    const limit = checkRateLimit(`media-sync:${clientIp}`, {
+      limit: 5,
+      windowMs: 60 * 1000,
+    })
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: "Media sync was triggered recently. Please wait a minute before retrying." },
+        { status: 429 }
+      )
+    }
 
     if (!isR2Configured) {
       return NextResponse.json(
@@ -70,17 +66,15 @@ export async function POST() {
           await scanAndSync(fullPath, baseDir)
         } else if (entry.isFile()) {
           const ext = path.extname(entry.name).toLowerCase()
-          if (ALLOWED_EXTENSIONS.includes(ext)) {
+          if (ALLOWED_IMAGE_EXTENSIONS.has(ext)) {
             const key = path.relative(baseDir, fullPath).replace(/\\/g, "/")
             try {
-              // Check if object already exists in R2
               await r2Client.send(new HeadObjectCommand({ Bucket: R2_BUCKET, Key: key }))
               skipped++
             } catch {
-              // Not found, upload it
               try {
                 const buffer = await readFile(fullPath)
-                const contentType = getMimeType(ext)
+                const contentType = getImageMimeType(ext)
                 await r2Client.send(
                   new PutObjectCommand({
                     Bucket: R2_BUCKET,
@@ -110,7 +104,6 @@ export async function POST() {
       message: `Sync completed: ${uploaded} files uploaded to R2, ${skipped} already up to date.`,
     })
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Sync failed"
-    return NextResponse.json({ error: message }, { status: 500 })
+    return handleApiError(error, "Media sync failed")
   }
 }

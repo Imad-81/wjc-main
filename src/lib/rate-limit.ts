@@ -6,18 +6,40 @@ interface RateLimitRecord {
   timestamps: number[]
 }
 
+const MAX_RATE_LIMIT_KEYS = 10_000
 const rateLimitMap = new Map<string, RateLimitRecord>()
 
 // Clean up stale IP records every 10 minutes
-setInterval(() => {
+const cleanupTimer = setInterval(() => {
   const now = Date.now()
   for (const [key, record] of rateLimitMap.entries()) {
-    record.timestamps = record.timestamps.filter((ts) => now - ts < 600000)
+    record.timestamps = record.timestamps.filter((ts) => now - ts < 600_000)
     if (record.timestamps.length === 0) {
       rateLimitMap.delete(key)
     }
   }
-}, 600000)
+}, 600_000)
+cleanupTimer.unref?.()
+
+/**
+ * Extracts the client IP address from trusted proxy headers without collapsing
+ * proxy chains into distinct buckets.
+ */
+export function getClientIp(request: Request): string {
+  const cfIp = request.headers.get("cf-connecting-ip")?.trim()
+  if (cfIp) return cfIp
+
+  const realIp = request.headers.get("x-real-ip")?.trim()
+  if (realIp) return realIp
+
+  const forwarded = request.headers.get("x-forwarded-for")
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim()
+    if (first) return first
+  }
+
+  return "local"
+}
 
 export interface RateLimitOptions {
   limit: number
@@ -41,6 +63,13 @@ export function checkRateLimit(
       allowed: false,
       remaining: 0,
       resetMs,
+    }
+  }
+
+  if (!rateLimitMap.has(identifier) && rateLimitMap.size >= MAX_RATE_LIMIT_KEYS) {
+    const oldestKey = rateLimitMap.keys().next().value
+    if (oldestKey !== undefined) {
+      rateLimitMap.delete(oldestKey)
     }
   }
 

@@ -2,7 +2,29 @@ import { NextResponse } from "next/server"
 import { Prisma } from "@prisma/client"
 import { ZodError } from "zod"
 
+export class InvalidJsonError extends Error {
+  constructor(message = "Invalid JSON request body") {
+    super(message)
+    this.name = "InvalidJsonError"
+  }
+}
+
+export async function parseJsonBody(request: Request): Promise<unknown> {
+  try {
+    return await request.json()
+  } catch {
+    throw new InvalidJsonError()
+  }
+}
+
 export function handleApiError(error: unknown, fallbackMessage = "Internal server error") {
+  if (error instanceof InvalidJsonError || error instanceof SyntaxError) {
+    return NextResponse.json(
+      { error: "Invalid JSON request body", code: "INVALID_JSON" },
+      { status: 400 }
+    )
+  }
+
   if (error instanceof ZodError) {
     const issues = error.issues.map((i) => ({
       field: i.path.join("."),
@@ -56,15 +78,7 @@ export function handleApiError(error: unknown, fallbackMessage = "Internal serve
     }
   }
 
-  if (error instanceof Error) {
-    console.error("API error:", error)
-    return NextResponse.json(
-      { error: error.message || fallbackMessage },
-      { status: 500 }
-    )
-  }
-
-  console.error("Unknown API error:", error)
+  console.error("API error:", error)
   return NextResponse.json(
     { error: fallbackMessage },
     { status: 500 }

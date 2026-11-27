@@ -21,8 +21,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         headers: reqHeaders,
       })
 
-      if (!session || !session.user) {
-        const returnQuery = pathname ? `?returnUrl=${encodeURIComponent(pathname)}` : ""
+      if (!session || !session.user || session.user.role !== "admin") {
+        const returnQuery =
+          pathname && pathname.startsWith("/admin") && !pathname.startsWith("//")
+            ? `?returnUrl=${encodeURIComponent(pathname)}`
+            : ""
         redirect(`/admin/login${returnQuery}`)
       }
     } catch (err: unknown) {

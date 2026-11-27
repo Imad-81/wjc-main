@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from "next/server"
+import { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { eventRegistrationSchema } from "@/lib/validations"
-import { checkRateLimit } from "@/lib/rate-limit"
-import { handleApiError } from "@/lib/api-errors"
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
+import { handleApiError, parseJsonBody } from "@/lib/api-errors"
+import { revalidateDashboardCache } from "@/lib/cache"
 
 export async function POST(request: NextRequest) {
   try {
-    const clientIp = request.headers.get("x-forwarded-for") || "unknown"
+    const clientIp = getClientIp(request)
     const limit = checkRateLimit(`event-rsvp:${clientIp}`, {
       limit: 10,
       windowMs: 60 * 1000,
@@ -18,10 +20,9 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const body = await request.json()
+    const body = await parseJsonBody(request)
     const validated = eventRegistrationSchema.parse(body)
 
-    // Verify event exists and registration is open
     const event = await prisma.event.findFirst({
       where: validated.eventId
         ? { OR: [{ id: validated.eventId }, { slug: validated.slug }] }
@@ -44,27 +45,79 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Check if user has already registered
-    const existing = await prisma.eventRegistration.findFirst({
+    const normalizedEmail = validated.email
+    const cleanName = validated.name
+    const cleanPhone = validated.phone?.trim() || undefined
+    const cleanNotes = validated.notes?.trim() || undefined
+
+    let registrationId: string
+    let alreadyRegistered = false
+
+    const existing = await prisma.eventRegistration.findUnique({
       where: {
-        eventId: event.id,
-        email: validated.email.toLowerCase().trim(),
+        eventId_email: {
+          eventId: event.id,
+          email: normalizedEmail,
+        },
       },
     })
 
     if (existing) {
-      await prisma.eventRegistration.update({
+      alreadyRegistered = true
+      const updated = await prisma.eventRegistration.update({
         where: { id: existing.id },
         data: {
-          name: validated.name.trim(),
-          phone: validated.phone?.trim() || existing.phone,
-          notes: validated.notes?.trim() || existing.notes,
+          name: cleanName,
+          phone: cleanPhone ?? existing.phone,
+          notes: cleanNotes ?? existing.notes,
         },
       })
+      registrationId = updated.id
+    } else {
+      try {
+        const created = await prisma.eventRegistration.create({
+          data: {
+            eventId: event.id,
+            slug: event.slug,
+            name: cleanName,
+            email: normalizedEmail,
+            phone: cleanPhone ?? null,
+            locale: validated.locale,
+            notes: cleanNotes ?? null,
+          },
+        })
+        registrationId = created.id
+      } catch (err: unknown) {
+        // Concurrent request inserted first; update the winning record atomically
+        if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+          alreadyRegistered = true
+          const updated = await prisma.eventRegistration.update({
+            where: {
+              eventId_email: {
+                eventId: event.id,
+                email: normalizedEmail,
+              },
+            },
+            data: {
+              name: cleanName,
+              ...(cleanPhone !== undefined ? { phone: cleanPhone } : {}),
+              ...(cleanNotes !== undefined ? { notes: cleanNotes } : {}),
+            },
+          })
+          registrationId = updated.id
+        } else {
+          throw err
+        }
+      }
+    }
+
+    await revalidateDashboardCache()
+
+    if (alreadyRegistered) {
       return NextResponse.json({
         success: true,
         alreadyRegistered: true,
-        registrationId: existing.id,
+        registrationId,
         message:
           validated.locale === "ja"
             ? "すでにこのイベントに登録されています。最新の情報に更新いたしました。"
@@ -72,21 +125,9 @@ export async function POST(request: NextRequest) {
       })
     }
 
-    const registration = await prisma.eventRegistration.create({
-      data: {
-        eventId: event.id,
-        slug: event.slug,
-        name: validated.name.trim(),
-        email: validated.email.toLowerCase().trim(),
-        phone: validated.phone?.trim() || null,
-        locale: validated.locale,
-        notes: validated.notes?.trim() || null,
-      },
-    })
-
     return NextResponse.json({
       success: true,
-      registrationId: registration.id,
+      registrationId,
       message:
         validated.locale === "ja"
           ? "イベントへの参加登録が完了いたしました。"

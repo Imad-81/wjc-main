@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma"
 import { requireAdminSession } from "@/lib/auth-guard"
 import { revalidateTeamCache } from "@/lib/cache"
 import { teamCreateSchema } from "@/lib/validations"
-import { handleApiError } from "@/lib/api-errors"
+import { handleApiError, parseJsonBody } from "@/lib/api-errors"
 
 export async function GET() {
   try {
@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
     const { error: authError } = await requireAdminSession()
     if (authError) return authError
 
-    const body = await request.json()
+    const body = await parseJsonBody(request)
     const validated = teamCreateSchema.parse(body)
 
     const memberId = validated.id?.trim()
