@@ -17,6 +17,9 @@ export async function PUT(
     const body = await parseJsonBody(request)
     const validated = teamUpdateSchema.parse(body)
 
+    const normalizeNullable = (val: string | null | undefined) =>
+      val === undefined ? undefined : val === "" ? null : val
+
     const updated = await prisma.teamMember.update({
       where: { id },
       data: {
@@ -26,12 +29,12 @@ export async function PUT(
         subtitleEn: validated.subtitleEn,
         subtitleJa: validated.subtitleJa,
         image: validated.image,
-        bioEn: validated.bioEn,
-        bioJa: validated.bioJa,
+        bioEn: normalizeNullable(validated.bioEn),
+        bioJa: normalizeNullable(validated.bioJa),
         category: validated.category,
-        scale: validated.scale,
-        hoverScale: validated.hoverScale,
-        position: validated.position,
+        scale: normalizeNullable(validated.scale),
+        hoverScale: normalizeNullable(validated.hoverScale),
+        position: normalizeNullable(validated.position),
         displayOrder: validated.displayOrder,
       },
     })

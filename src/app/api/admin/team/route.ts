@@ -27,9 +27,10 @@ export async function POST(request: NextRequest) {
     const body = await parseJsonBody(request)
     const validated = teamCreateSchema.parse(body)
 
-    const memberId = validated.id?.trim()
-      ? validated.id.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "-")
-      : undefined
+    const sanitizedId = validated.id
+      ? validated.id.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "-").replace(/^-+|-+$/g, "")
+      : ""
+    const memberId = sanitizedId || undefined
 
     const newMember = await prisma.teamMember.create({
       data: {

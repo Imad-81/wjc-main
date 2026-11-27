@@ -17,12 +17,12 @@ export async function POST(request: NextRequest) {
     const { items } = reorderSchema.parse(body)
     const idList = items.map((item) => item.id)
 
-    await prisma.$transaction(async (tx) => {
+    const updatedCount = await prisma.$transaction(async (tx) => {
       const orderCases = Prisma.join(
         items.map((i) => Prisma.sql`WHEN id = ${i.id} THEN ${i.displayOrder}`)
       )
 
-      await tx.$executeRaw`
+      return tx.$executeRaw`
         UPDATE gallery_items
         SET
           "displayOrder" = CASE ${orderCases} ELSE "displayOrder" END,
@@ -31,10 +31,17 @@ export async function POST(request: NextRequest) {
       `
     })
 
+    if (updatedCount === 0) {
+      return NextResponse.json(
+        { error: "No matching gallery items were found to reorder.", code: "NOT_FOUND" },
+        { status: 404 }
+      )
+    }
+
     // Revalidate public cache and routes
     await revalidateGalleryCache()
 
-    return NextResponse.json({ success: true, count: items.length })
+    return NextResponse.json({ success: true, count: updatedCount })
   } catch (error: unknown) {
     return handleApiError(error, "Failed to reorder gallery")
   }

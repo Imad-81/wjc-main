@@ -56,6 +56,9 @@ export async function POST(request: NextRequest) {
 
       const commaIdx = body.base64.indexOf(",")
       const base64Data = commaIdx !== -1 ? body.base64.slice(commaIdx + 1) : body.base64
+      if (base64Data.length > Math.ceil((MAX_FILE_SIZE * 4) / 3) + 4) {
+        return NextResponse.json({ error: "File exceeds 15MB size limit" }, { status: 400 })
+      }
       fileBuffer = Buffer.from(base64Data, "base64")
       fileName = body.name
     } else {
@@ -66,6 +69,10 @@ export async function POST(request: NextRequest) {
 
         if (!file) {
           return NextResponse.json({ error: "No file provided" }, { status: 400 })
+        }
+
+        if (file.size > MAX_FILE_SIZE) {
+          return NextResponse.json({ error: "File exceeds 15MB size limit" }, { status: 400 })
         }
 
         if (targetFolder) {

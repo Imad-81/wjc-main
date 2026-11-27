@@ -20,51 +20,39 @@ export const metadata = {
   title: "Dashboard | WJC Administration",
 }
 
+export const dynamic = "force-dynamic"
+
 const getDashboardCounts = unstable_cache(
   async () => {
-    try {
-      const [
-        eventsTotal,
-        upcomingTotal,
-        galleryTotal,
-        facultyTotal,
-        studentsTotal,
-        subscribersTotal,
-        registrationsTotal,
-        inquiriesTotal,
-      ] = await Promise.all([
-        prisma.event.count({ where: { isUpcoming: false } }),
-        prisma.event.count({ where: { isUpcoming: true } }),
-        prisma.galleryItem.count(),
-        prisma.teamMember.count({ where: { category: "faculty" } }),
-        prisma.teamMember.count({ where: { category: "student" } }),
-        prisma.newsletterSubscriber.count(),
-        prisma.eventRegistration.count(),
-        prisma.inquiry.count(),
-      ])
+    const [
+      eventsTotal,
+      upcomingTotal,
+      galleryTotal,
+      facultyTotal,
+      studentsTotal,
+      subscribersTotal,
+      registrationsTotal,
+      inquiriesTotal,
+    ] = await Promise.all([
+      prisma.event.count({ where: { isUpcoming: false } }),
+      prisma.event.count({ where: { isUpcoming: true } }),
+      prisma.galleryItem.count(),
+      prisma.teamMember.count({ where: { category: "faculty" } }),
+      prisma.teamMember.count({ where: { category: "student" } }),
+      prisma.newsletterSubscriber.count(),
+      prisma.eventRegistration.count(),
+      prisma.inquiry.count(),
+    ])
 
-      return {
-        events: eventsTotal,
-        upcomingEvents: upcomingTotal,
-        gallery: galleryTotal,
-        teamFaculty: facultyTotal,
-        teamStudents: studentsTotal,
-        subscribers: subscribersTotal,
-        registrations: registrationsTotal,
-        inquiries: inquiriesTotal,
-      }
-    } catch (err) {
-      console.error("Error loading dashboard counts:", err)
-      return {
-        events: 0,
-        upcomingEvents: 0,
-        gallery: 0,
-        teamFaculty: 0,
-        teamStudents: 0,
-        subscribers: 0,
-        registrations: 0,
-        inquiries: 0,
-      }
+    return {
+      events: eventsTotal,
+      upcomingEvents: upcomingTotal,
+      gallery: galleryTotal,
+      teamFaculty: facultyTotal,
+      teamStudents: studentsTotal,
+      subscribers: subscribersTotal,
+      registrations: registrationsTotal,
+      inquiries: inquiriesTotal,
     }
   },
   ["admin-dashboard-counts"],
@@ -75,7 +63,23 @@ const getDashboardCounts = unstable_cache(
 )
 
 export default async function AdminDashboardPage() {
-  const counts = await getDashboardCounts()
+  let dbOnline = true
+  let counts = {
+    events: 0,
+    upcomingEvents: 0,
+    gallery: 0,
+    teamFaculty: 0,
+    teamStudents: 0,
+    subscribers: 0,
+    registrations: 0,
+    inquiries: 0,
+  }
+  try {
+    counts = await getDashboardCounts()
+  } catch (err) {
+    dbOnline = false
+    console.error("Error loading dashboard counts:", err)
+  }
   const totalTeam = counts.teamFaculty + counts.teamStudents
   const totalEvents = counts.events + counts.upcomingEvents
 
@@ -95,9 +99,19 @@ export default async function AdminDashboardPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="px-3.5 py-2 rounded bg-emerald-950/30 border border-emerald-800/40 text-emerald-400 text-xs font-mono flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>Neon Online</span>
+          <div
+            className={`px-3.5 py-2 rounded border text-xs font-mono flex items-center gap-2 ${
+              dbOnline
+                ? "bg-emerald-950/30 border-emerald-800/40 text-emerald-400"
+                : "bg-rose-950/30 border-rose-800/40 text-rose-400"
+            }`}
+          >
+            <span
+              className={`w-2 h-2 rounded-full ${
+                dbOnline ? "bg-emerald-400 animate-pulse" : "bg-rose-400"
+              }`}
+            ></span>
+            <span>{dbOnline ? "Neon Online" : "Neon Unreachable"}</span>
           </div>
           <SyncArchiveButton />
         </div>

@@ -82,14 +82,30 @@ export async function deleteFromR2(key: string): Promise<void> {
 
 export async function listR2Objects(prefix?: string) {
   const cleanPrefix = prefix ? prefix.replace(/^\/+/, "") : undefined
-  const response = await r2Client.send(
-    new ListObjectsV2Command({
-      Bucket: R2_BUCKET,
-      Prefix: cleanPrefix,
-    })
-  )
+  const contents: NonNullable<
+    Awaited<ReturnType<S3Client["send"]>> extends never ? never : Array<{
+      Key?: string
+      Size?: number
+      LastModified?: Date
+    }>
+  > = []
 
-  const items = (response.Contents || []).map((item) => {
+  let continuationToken: string | undefined
+  do {
+    const response = await r2Client.send(
+      new ListObjectsV2Command({
+        Bucket: R2_BUCKET,
+        Prefix: cleanPrefix,
+        ContinuationToken: continuationToken,
+      })
+    )
+    if (response.Contents) {
+      contents.push(...response.Contents)
+    }
+    continuationToken = response.IsTruncated ? response.NextContinuationToken : undefined
+  } while (continuationToken)
+
+  const items = contents.map((item) => {
     const key = item.Key || ""
     const parts = key.split("/")
     const folder = parts.length > 1 ? parts[0] : "uploads"

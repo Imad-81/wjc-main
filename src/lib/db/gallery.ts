@@ -4,27 +4,22 @@ import { galleryImages, type GalleryCategory, type GalleryItem } from "@/data/ga
 import { CACHE_TAGS } from "@/lib/cache"
 
 /**
- * Raw DB query for public gallery items.
+ * Raw DB query for public gallery items (throws on DB error so failures are not cached).
  */
 async function fetchGalleryItemsFromDb(): Promise<GalleryItem[]> {
-  try {
-    const dbItems = await prisma.galleryItem.findMany({
-      orderBy: [{ displayOrder: "asc" }, { createdAt: "desc" }],
-    })
+  const dbItems = await prisma.galleryItem.findMany({
+    orderBy: [{ displayOrder: "asc" }, { createdAt: "desc" }],
+  })
 
-    return dbItems.map((item) => ({
-      id: item.id,
-      src: item.src,
-      category: item.category as GalleryCategory,
-      title: { en: item.titleEn, ja: item.titleJa },
-      date: { en: item.dateEn, ja: item.dateJa },
-      alt: { en: item.altEn, ja: item.altJa },
-      span: item.span as "tall" | "wide" | "square",
-    }))
-  } catch (err) {
-    console.error("Error fetching gallery from DB, falling back to static disaster-recovery data:", err)
-    return galleryImages
-  }
+  return dbItems.map((item) => ({
+    id: item.id,
+    src: item.src,
+    category: item.category as GalleryCategory,
+    title: { en: item.titleEn, ja: item.titleJa },
+    date: { en: item.dateEn, ja: item.dateJa },
+    alt: { en: item.altEn, ja: item.altJa },
+    span: item.span as "tall" | "wide" | "square",
+  }))
 }
 
 /**
@@ -40,5 +35,10 @@ const getCachedGalleryItems = unstable_cache(
 )
 
 export async function getGalleryItems(): Promise<GalleryItem[]> {
-  return getCachedGalleryItems()
+  try {
+    return await getCachedGalleryItems()
+  } catch (err) {
+    console.error("Error fetching gallery from DB, falling back to static disaster-recovery data:", err)
+    return galleryImages
+  }
 }

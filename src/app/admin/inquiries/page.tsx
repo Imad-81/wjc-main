@@ -57,11 +57,13 @@ export default function AdminInquiriesPage() {
   const [inquiries, setInquiries] = useState<Inquiry[]>([])
   const [counts, setCounts] = useState({ subscribers: 0, registrations: 0, inquiries: 0 })
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [search, setSearch] = useState("")
   const [page, setPage] = useState(1)
 
   const fetchData = useCallback(async () => {
     setLoading(true)
+    setError(null)
     try {
       const params = new URLSearchParams({
         type: tab,
@@ -73,14 +75,15 @@ export default function AdminInquiriesPage() {
       }
       const res = await fetch(`/api/admin/inquiries?${params.toString()}`)
       const data = await res.json()
-      if (data.success) {
-        setCounts(data.counts || { subscribers: 0, registrations: 0, inquiries: 0 })
-        setSubscribers(data.recentSubscribers || [])
-        setRegistrations(data.recentRegistrations || [])
-        setInquiries(data.recentInquiries || [])
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Failed to load inquiries data")
       }
-    } catch (err) {
-      console.error("Failed to load inquiries data:", err)
+      setCounts(data.counts || { subscribers: 0, registrations: 0, inquiries: 0 })
+      setSubscribers(data.recentSubscribers || [])
+      setRegistrations(data.recentRegistrations || [])
+      setInquiries(data.recentInquiries || [])
+    } catch (err: unknown) {
+      setError((err as Error).message || "Failed to load inquiries data")
     } finally {
       setLoading(false)
     }
@@ -106,11 +109,12 @@ export default function AdminInquiriesPage() {
         body: JSON.stringify({ type: "inquiries", id, status }),
       })
       const data = await res.json()
-      if (data.success) {
-        setInquiries((prev) => prev.map((inq) => (inq.id === id ? { ...inq, status } : inq)))
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Failed to update inquiry status")
       }
-    } catch (err) {
-      console.error("Failed to update inquiry status:", err)
+      setInquiries((prev) => prev.map((inq) => (inq.id === id ? { ...inq, status } : inq)))
+    } catch (err: unknown) {
+      alert((err as Error).message || "Failed to update inquiry status")
     }
   }
 
@@ -122,11 +126,12 @@ export default function AdminInquiriesPage() {
         body: JSON.stringify({ type: "subscribers", id, isActive }),
       })
       const data = await res.json()
-      if (data.success) {
-        setSubscribers((prev) => prev.map((s) => (s.id === id ? { ...s, isActive } : s)))
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Failed to update subscriber status")
       }
-    } catch (err) {
-      console.error("Failed to toggle subscriber status:", err)
+      setSubscribers((prev) => prev.map((s) => (s.id === id ? { ...s, isActive } : s)))
+    } catch (err: unknown) {
+      alert((err as Error).message || "Failed to update subscriber status")
     }
   }
 
@@ -269,7 +274,11 @@ export default function AdminInquiriesPage() {
       </div>
 
       {/* Table Content */}
-      {loading ? (
+      {error ? (
+        <div className="p-8 text-center rounded-lg bg-rose-950/30 border border-rose-800/50 text-rose-300 font-mono text-xs">
+          {error}
+        </div>
+      ) : loading ? (
         <div className="py-20 flex flex-col items-center justify-center text-neutral-400 text-xs font-mono gap-2">
           <Loader2 size={24} className="animate-spin text-[#C9A84C]" />
           <span>Loading audience records...</span>

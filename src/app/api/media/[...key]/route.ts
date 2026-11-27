@@ -13,13 +13,30 @@ export async function GET(
   }
 
   try {
-    const { key: keyParts } = await params
-    if (
-      !Array.isArray(keyParts) ||
-      keyParts.length === 0 ||
-      keyParts.some((part) => !part || part === "." || part === ".." || part.includes("\\"))
-    ) {
+    const { key: rawKeyParts } = await params
+    if (!Array.isArray(rawKeyParts) || rawKeyParts.length === 0) {
       return NextResponse.json({ error: "Invalid media key" }, { status: 400 })
+    }
+
+    const keyParts: string[] = []
+    for (const rawPart of rawKeyParts) {
+      let decoded: string
+      try {
+        decoded = decodeURIComponent(rawPart)
+      } catch {
+        return NextResponse.json({ error: "Invalid media key encoding" }, { status: 400 })
+      }
+      if (
+        !decoded ||
+        decoded === "." ||
+        decoded === ".." ||
+        decoded.includes("/") ||
+        decoded.includes("\\") ||
+        decoded.includes("\0")
+      ) {
+        return NextResponse.json({ error: "Invalid media key" }, { status: 400 })
+      }
+      keyParts.push(decoded)
     }
 
     const topFolder = keyParts[0]

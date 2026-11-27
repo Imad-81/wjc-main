@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
     const newEvent = await prisma.$transaction(async (tx) => {
       if (validated.isFeatured) {
         await tx.event.updateMany({
-          where: { tab: validated.tab, isFeatured: true },
+          where: { isFeatured: true },
           data: { isFeatured: false },
         })
       }

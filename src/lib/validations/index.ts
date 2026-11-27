@@ -174,7 +174,11 @@ export const reorderSchema = z.object({
       })
     )
     .min(1, "Missing or invalid items array")
-    .max(500),
+    .max(500)
+    .refine(
+      (items) => new Set(items.map((i) => i.id)).size === items.length,
+      "Duplicate item IDs are not allowed"
+    ),
 })
 
 export const adminUserCreateSchema = z.object({

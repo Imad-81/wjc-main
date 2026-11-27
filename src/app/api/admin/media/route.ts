@@ -14,31 +14,98 @@ import {
 function resolveSafeR2Key(url: string): string | null {
   const r2PublicBase = (process.env.R2_PUBLIC_URL || "").replace(/\/+$/, "")
 
-  let key = ""
+  let rawKey = ""
   if (url.startsWith("http://") || url.startsWith("https://")) {
-    if (!r2PublicBase || !url.startsWith(`${r2PublicBase}/`)) {
+    if (!r2PublicBase) return null
+    try {
+      const parsedUrl = new URL(url)
+      const parsedBase = new URL(r2PublicBase)
+      if (parsedUrl.origin !== parsedBase.origin) {
+        return null
+      }
+      const basePath = parsedBase.pathname.replace(/\/+$/, "")
+      if (basePath && !parsedUrl.pathname.startsWith(`${basePath}/`)) {
+        return null
+      }
+      rawKey = parsedUrl.pathname.slice(basePath.length)
+    } catch {
       return null
     }
-    key = url.slice(r2PublicBase.length + 1)
   } else if (url.startsWith("/api/media/")) {
-    key = url.slice("/api/media/".length)
+    rawKey = url.slice("/api/media/".length)
   } else if (url.startsWith("/images/")) {
-    key = url.slice("/images/".length)
+    rawKey = url.slice("/images/".length)
   } else {
     return null
   }
 
-  const normalized = key.replace(/^\/+/, "")
-  if (!normalized || normalized.includes("..")) {
+  let decoded: string
+  try {
+    decoded = decodeURIComponent(rawKey).replace(/^\/+/, "")
+  } catch {
     return null
   }
 
-  const topFolder = normalized.split("/")[0]
-  if (!isAllowedMediaFolder(topFolder)) {
+  const segments = decoded.split("/")
+  if (
+    !decoded ||
+    segments.some(
+      (seg) => !seg || seg === "." || seg === ".." || seg.includes("\\") || seg.includes("\0")
+    )
+  ) {
     return null
   }
 
-  return normalized
+  if (!isAllowedMediaFolder(segments[0])) {
+    return null
+  }
+
+  return segments.join("/")
+}
+
+type MediaItemEntry = {
+  url: string
+  name: string
+  folder: string
+  size: number
+  mtime: number
+  source: "r2" | "local"
+}
+
+async function scanLocalFolder(
+  dirPath: string,
+  basePublicDir: string,
+  mediaMap: Map<string, MediaItemEntry>
+) {
+  try {
+    const entries = await readdir(dirPath, { withFileTypes: true })
+    for (const entry of entries) {
+      const fullPath = path.join(dirPath, entry.name)
+      if (entry.isDirectory()) {
+        await scanLocalFolder(fullPath, basePublicDir, mediaMap)
+      } else if (entry.isFile()) {
+        const ext = path.extname(entry.name).toLowerCase()
+        if (!ALLOWED_IMAGE_EXTENSIONS.has(ext)) continue
+        const fileStat = await stat(fullPath)
+        const relKey = path.relative(basePublicDir, fullPath).replace(/\\/g, "/")
+        if (!mediaMap.has(relKey)) {
+          const parts = relKey.split("/")
+          const folder = parts.length > 1 ? parts.slice(0, -1).join("/") : "uploads"
+          const name = parts.length > 2 ? parts.slice(1).join("/") : entry.name
+          mediaMap.set(relKey, {
+            url: `/images/${relKey}`,
+            name,
+            folder,
+            size: fileStat.size,
+            mtime: fileStat.mtimeMs,
+            source: "local",
+          })
+        }
+      }
+    }
+  } catch {
+    // directory does not exist or is unreadable; ignore
+  }
 }
 
 async function checkMediaReferences(url: string): Promise<string[]> {
@@ -123,11 +190,7 @@ export async function GET(request: NextRequest) {
     }
 
     const folderFilter = rawFolderFilter
-
-    const mediaMap = new Map<
-      string,
-      { url: string; name: string; folder: string; size: number; mtime: number; source: "r2" | "local" }
-    >()
+    const mediaMap = new Map<string, MediaItemEntry>()
 
     // 1. Fetch Cloudflare R2 objects if configured
     if (isR2Configured) {
@@ -148,61 +211,11 @@ export async function GET(request: NextRequest) {
     const basePublicDir = path.join(process.cwd(), "public", "images")
     const foldersToScan = folderFilter ? [folderFilter] : [...ALLOWED_MEDIA_FOLDERS]
 
-    for (const f of foldersToScan) {
-      const folderPath = path.join(basePublicDir, f)
-      try {
-        const files = await readdir(folderPath, { withFileTypes: true })
-        for (const file of files) {
-          if (file.isFile()) {
-            const ext = path.extname(file.name).toLowerCase()
-            if (ALLOWED_IMAGE_EXTENSIONS.has(ext)) {
-              const filePath = path.join(folderPath, file.name)
-              const fileStat = await stat(filePath)
-              const localKey = `${f}/${file.name}`
-              if (!mediaMap.has(localKey)) {
-                mediaMap.set(localKey, {
-                  url: `/images/${f}/${file.name}`,
-                  name: file.name,
-                  folder: f,
-                  size: fileStat.size,
-                  mtime: fileStat.mtimeMs,
-                  source: "local",
-                })
-              }
-            }
-          } else if (file.isDirectory()) {
-            const subFolderPath = path.join(folderPath, file.name)
-            try {
-              const subFiles = await readdir(subFolderPath, { withFileTypes: true })
-              for (const sf of subFiles) {
-                if (sf.isFile()) {
-                  const ext = path.extname(sf.name).toLowerCase()
-                  if (ALLOWED_IMAGE_EXTENSIONS.has(ext)) {
-                    const filePath = path.join(subFolderPath, sf.name)
-                    const fileStat = await stat(filePath)
-                    const localKey = `${f}/${file.name}/${sf.name}`
-                    if (!mediaMap.has(localKey)) {
-                      mediaMap.set(localKey, {
-                        url: `/images/${f}/${file.name}/${sf.name}`,
-                        name: `${file.name}/${sf.name}`,
-                        folder: `${f}/${file.name}`,
-                        size: fileStat.size,
-                        mtime: fileStat.mtimeMs,
-                        source: "local",
-                      })
-                    }
-                  }
-                }
-              }
-            } catch {
-              // skip unreadable directory
-            }
-          }
-        }
-      } catch {
-        // directory does not exist, ignore
-      }
-    }
+    await Promise.all(
+      foldersToScan.map((folder) =>
+        scanLocalFolder(path.join(basePublicDir, folder), basePublicDir, mediaMap)
+      )
+    )
 
     const items = Array.from(mediaMap.values())
     items.sort((a, b) => b.mtime - a.mtime)

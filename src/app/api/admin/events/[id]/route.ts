@@ -29,11 +29,13 @@ export async function PUT(
       )
     }
 
+    const normalizeNullable = (val: string | null | undefined) =>
+      val === undefined ? undefined : val === "" ? null : val
+
     const updated = await prisma.$transaction(async (tx) => {
-      const targetTab = validated.tab ?? existing.tab
       if (validated.isFeatured === true) {
         await tx.event.updateMany({
-          where: { id: { not: id }, tab: targetTab, isFeatured: true },
+          where: { id: { not: id }, isFeatured: true },
           data: { isFeatured: false },
         })
       }
@@ -56,16 +58,16 @@ export async function PUT(
           fullDescriptionEn: validated.fullDescriptionEn,
           fullDescriptionJa: validated.fullDescriptionJa,
           images: validated.images,
-          locationEn: validated.locationEn,
-          locationJa: validated.locationJa,
-          timeEn: validated.timeEn,
-          timeJa: validated.timeJa,
+          locationEn: normalizeNullable(validated.locationEn),
+          locationJa: normalizeNullable(validated.locationJa),
+          timeEn: normalizeNullable(validated.timeEn),
+          timeJa: normalizeNullable(validated.timeJa),
           isUpcoming: validated.isUpcoming,
           registrationOpen: validated.registrationOpen,
           isFeatured: validated.isFeatured,
-          statusEn: validated.statusEn,
-          statusJa: validated.statusJa,
-          posterSrc: validated.posterSrc === "" ? null : validated.posterSrc,
+          statusEn: normalizeNullable(validated.statusEn),
+          statusJa: normalizeNullable(validated.statusJa),
+          posterSrc: normalizeNullable(validated.posterSrc),
           displayOrder: validated.displayOrder,
         },
       })
