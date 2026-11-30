@@ -573,43 +573,6 @@ export default function Hero({
           className="wjc-hero-inner"
         >
           <div className="pointer-events-auto" style={{ maxWidth: "560px" }}>
-            {/*
-              Honours card, sitting above the headline in the copy column.
-              Sized by height so its 3:4 cannot push the headline off a short
-              hero — see .wjc-hero-honours.
-            */}
-            <div
-              className="wjc-hero-honours fade-up is-visible"
-              style={{ marginBottom: "20px", transitionDelay: "0.1s" }}
-            >
-              {/* `#next` opens the What's Next tab, where this award has its
-                  own entry — see the hash handler in events/content.tsx. */}
-              <Link
-                href={`${localizePath("/events", locale)}#next`}
-                className="btn-lift"
-                style={{ display: "inline-block" }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element -- sized
-                    by height here, which next/image fights. */}
-                <img
-                  src="/images/hero-banner/toshiba-honours.webp"
-                  alt={
-                    locale === "ja"
-                      ? "ウォクセン大学栄誉 — 東芝トランスミッション＆ディストリビューションシステムズ（インド）会長兼マネージングディレクター、古田博氏。ウォクセン・リーダーシップ・ディスティンクション賞2026受賞。詳細を見る。"
-                      : "Woxsen University Honours — Mr. Hiroshi Furuta, Chairman & Managing Director, Toshiba Transmission & Distribution Systems (India) Pvt. Ltd., recipient of the Woxsen Leadership Distinction Award 2026. View details."
-                  }
-                  style={{
-                    display: "block",
-                    borderRadius: "2px",
-                    // The poster is cream on a dark hero, so it needs no scrim —
-                    // just a hairline to stop it floating and a soft drop.
-                    border: "1px solid rgba(255,255,255,0.12)",
-                    boxShadow: "0 24px 64px rgba(0,0,0,0.48)",
-                  }}
-                />
-              </Link>
-            </div>
-
             <h1
               className="fade-up is-visible font-serif"
               style={{
