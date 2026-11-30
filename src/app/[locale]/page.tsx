@@ -18,6 +18,8 @@ import FinalCtaSection from "@/components/wjc/sections/final-cta-section"
 
 import { getEvents } from "@/lib/db/events"
 
+export const dynamic = "force-dynamic"
+
 export async function generateMetadata({
   params,
 }: {
