@@ -206,10 +206,10 @@ export default function Navigation({
               <Image
                 src="/images/logos/woxsen-university-white.png"
                 alt="Woxsen University"
-                width={82}
-                height={38}
+                width={100}
+                height={46}
                 style={{
-                  height: "36px",
+                  height: "46px",
                   width: "auto",
                   objectFit: "contain",
                 }}
