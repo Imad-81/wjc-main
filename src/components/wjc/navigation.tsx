@@ -181,64 +181,41 @@ export default function Navigation({
             })}
           </nav>
 
-          {/* Right — language switch. Unlike the prototype's inert button,
-              this is a real link to the same page in the other locale. */}
-          <div className="hidden items-center gap-3 md:flex">
-            <Link
-              href={localizePath(currentPath, otherLocale)}
-              hrefLang={otherLocale}
+          {/* Right — Woxsen University logo */}
+          <div className="hidden items-center md:flex">
+            <a
+              href="https://woxsen.edu.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Woxsen University"
               style={{
                 display: "flex",
                 alignItems: "center",
-                gap: "7px",
-                backgroundColor: "rgba(255,255,255,0.06)",
-                border: "1px solid rgba(255,255,255,0.20)",
-                color: "#FFFFFF",
-                fontSize: "12px",
-                fontWeight: 600,
-                letterSpacing: "0.05em",
-                padding: "7px 14px",
                 textDecoration: "none",
-                fontFamily: "var(--font-dm-sans)",
-                transition:
-                  "background 0.22s ease, border-color 0.22s ease, color 0.22s ease",
+                transition: "opacity 0.22s ease, transform 0.22s ease",
               }}
-              aria-label={
-                locale === "en" ? "日本語に切り替える" : "Switch to English"
-              }
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.12)"
-                e.currentTarget.style.borderColor = accent
-                e.currentTarget.style.color = "#FFFFFF"
+                e.currentTarget.style.opacity = "0.8"
+                e.currentTarget.style.transform = "translateY(-1px)"
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.06)"
-                e.currentTarget.style.borderColor = "rgba(255,255,255,0.20)"
-                e.currentTarget.style.color = "#FFFFFF"
+                e.currentTarget.style.opacity = "1"
+                e.currentTarget.style.transform = "translateY(0)"
               }}
             >
-              <span
-                className={locale === "en" ? "font-jp" : undefined}
-                style={{ fontSize: "12px" }}
-              >
-                {locale === "en" ? "日本語" : "EN"}
-              </span>
-              <svg
-                width="9"
-                height="9"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="10" />
-                <line x1="2" y1="12" x2="22" y2="12" />
-                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-              </svg>
-            </Link>
+              <Image
+                src="/images/logos/woxsen-university-white.png"
+                alt="Woxsen University"
+                width={82}
+                height={38}
+                style={{
+                  height: "36px",
+                  width: "auto",
+                  objectFit: "contain",
+                }}
+                priority
+              />
+            </a>
           </div>
 
           {/* Mobile hamburger */}

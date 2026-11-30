@@ -350,7 +350,6 @@ export default function Hero({
   const { season, seasonId } = useTheme()
   const cfg = VISUALS[seasonId]
 
-  const scrollRef = useRef<HTMLDivElement>(null)
   const sectionRef = useRef<HTMLElement>(null)
   const rippleIdRef = useRef(0)
   const [ripples, setRipples] = useState<{ id: number; x: number; y: number }[]>([])
@@ -412,16 +411,6 @@ export default function Hero({
       window.removeEventListener("scroll", onScroll)
       window.removeEventListener("resize", onScroll)
     }
-  }, [])
-
-  useEffect(() => {
-    const el = scrollRef.current
-    if (!el) return
-    const t = setTimeout(() => {
-      el.style.opacity = "1"
-      el.style.transform = "translateY(0)"
-    }, 1100)
-    return () => clearTimeout(t)
   }, [])
 
   const handleClick = useCallback((e: MouseEvent<HTMLElement>) => {
@@ -751,53 +740,6 @@ export default function Hero({
               </div>
             </div>
           </div>
-        </div>
-      </div>
-
-
-
-      {/* Scroll cue */}
-      <div
-        ref={scrollRef}
-        className="pointer-events-none absolute z-20 hidden lg:block"
-        style={{
-          bottom: "100px",
-          right: "150px",
-          transform: "translateY(10px)",
-          opacity: 0,
-          transition: "opacity 0.7s ease, transform 0.7s ease",
-        }}
-        aria-hidden="true"
-      >
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: "6px",
-          }}
-        >
-          <span
-            style={{
-              fontSize: "11px",
-              letterSpacing: "0.22em",
-              color: "rgba(255,255,255,0.70)",
-              fontFamily: "var(--font-dm-sans)",
-              fontWeight: 500,
-              textTransform: "uppercase",
-            }}
-          >
-            {dict.common.scroll}
-          </span>
-          <div
-            style={{
-              width: "1px",
-              height: "40px",
-              background: `linear-gradient(to bottom, ${cfg.accent}90, transparent)`,
-              animation: "wjcScrollPulse 2.2s ease infinite",
-              transition: "background 0.7s ease",
-            }}
-          />
         </div>
       </div>
     </section>

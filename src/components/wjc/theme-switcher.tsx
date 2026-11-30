@@ -1,14 +1,19 @@
 "use client"
 
+import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
+import { localizePath, stripLocale, type Locale } from "@/i18n/config"
 import { SEASONS } from "@/lib/themes"
 import { useTheme } from "./theme-provider"
-import type { Locale } from "@/i18n/config"
 
 export default function ThemeSwitcher({ locale }: { locale: Locale }) {
   const { season, seasonId, setSeason } = useTheme()
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
+  const pathname = usePathname() || "/"
+  const currentPath = stripLocale(pathname)
+  const otherLocale: Locale = locale === "en" ? "ja" : "en"
 
   // Close on outside click / Escape — the prototype leaves the panel open.
   useEffect(() => {
@@ -171,53 +176,116 @@ export default function ThemeSwitcher({ locale }: { locale: Locale }) {
         </div>
       )}
 
-      <button
-        onClick={() => setOpen(!open)}
-        style={{
-          width: "48px",
-          height: "48px",
-          backgroundColor: "rgba(10,10,10,0.88)",
-          border: `1px solid ${open ? season.accent : "rgba(255,255,255,0.15)"}`,
-          color: open ? season.accent : "rgba(255,255,255,0.7)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          cursor: "pointer",
-          transition:
-            "border-color 0.25s ease, color 0.25s ease, transform 0.25s ease",
-          backdropFilter: "blur(12px)",
-          WebkitBackdropFilter: "blur(12px)",
-          boxShadow: "0 4px 20px rgba(0,0,0,0.4)",
-        }}
-        aria-label={
-          open
-            ? locale === "ja"
-              ? "テーマ切り替えを閉じる"
-              : "Close theme switcher"
-            : locale === "ja"
-              ? "テーマ切り替えを開く"
-              : "Open theme switcher"
-        }
-        aria-expanded={open}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.transform = "translateY(-2px)"
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.transform = "translateY(0)"
-        }}
-      >
-        <span
-          className="font-jp"
+      <div className="flex items-center gap-2.5">
+        {/* Language switch */}
+        <Link
+          href={localizePath(currentPath, otherLocale)}
+          hrefLang={otherLocale}
           style={{
-            fontSize: season.kanji.length > 1 ? "11px" : "16px",
-            color: season.accent,
-            lineHeight: 1,
+            height: "48px",
+            padding: "0 16px",
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+            backgroundColor: "rgba(10,10,10,0.88)",
+            border: "1px solid rgba(255,255,255,0.15)",
+            color: "#FFFFFF",
+            fontSize: "12px",
+            fontWeight: 600,
+            letterSpacing: "0.05em",
+            textDecoration: "none",
+            fontFamily: "var(--font-dm-sans)",
+            backdropFilter: "blur(12px)",
+            WebkitBackdropFilter: "blur(12px)",
+            boxShadow: "0 4px 20px rgba(0,0,0,0.4)",
+            cursor: "pointer",
+            transition:
+              "border-color 0.25s ease, color 0.25s ease, transform 0.25s ease",
           }}
-          aria-hidden="true"
+          aria-label={
+            locale === "en" ? "日本語に切り替える" : "Switch to English"
+          }
+          onMouseEnter={(e) => {
+            e.currentTarget.style.transform = "translateY(-2px)"
+            e.currentTarget.style.borderColor = season.accent
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = "translateY(0)"
+            e.currentTarget.style.borderColor = "rgba(255,255,255,0.15)"
+          }}
         >
-          {season.kanji}
-        </span>
-      </button>
+          <span
+            className={locale === "en" ? "font-jp" : undefined}
+            style={{ fontSize: "12px", lineHeight: 1 }}
+          >
+            {locale === "en" ? "日本語" : "EN"}
+          </span>
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <line x1="2" y1="12" x2="22" y2="12" />
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+          </svg>
+        </Link>
+
+        {/* Seasonal theme button */}
+        <button
+          onClick={() => setOpen(!open)}
+          style={{
+            width: "48px",
+            height: "48px",
+            backgroundColor: "rgba(10,10,10,0.88)",
+            border: `1px solid ${open ? season.accent : "rgba(255,255,255,0.15)"}`,
+            color: open ? season.accent : "rgba(255,255,255,0.7)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            cursor: "pointer",
+            transition:
+              "border-color 0.25s ease, color 0.25s ease, transform 0.25s ease",
+            backdropFilter: "blur(12px)",
+            WebkitBackdropFilter: "blur(12px)",
+            boxShadow: "0 4px 20px rgba(0,0,0,0.4)",
+          }}
+          aria-label={
+            open
+              ? locale === "ja"
+                ? "テーマ切り替えを閉じる"
+                : "Close theme switcher"
+              : locale === "ja"
+                ? "テーマ切り替えを開く"
+                : "Open theme switcher"
+          }
+          aria-expanded={open}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.transform = "translateY(-2px)"
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = "translateY(0)"
+          }}
+        >
+          <span
+            className="font-jp"
+            style={{
+              fontSize: season.kanji.length > 1 ? "11px" : "16px",
+              color: season.accent,
+              lineHeight: 1,
+            }}
+            aria-hidden="true"
+          >
+            {season.kanji}
+          </span>
+        </button>
+      </div>
     </div>
   )
 }
