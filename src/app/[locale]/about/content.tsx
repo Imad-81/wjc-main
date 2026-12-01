@@ -277,120 +277,205 @@ function CoreActivitiesSection({ locale, dict }: SectionProps) {
       ref={ref}
       style={{
         backgroundColor: "#F8F7F4",
-        padding: "140px 0",
+        padding: "130px 0",
         borderTop: "1px solid rgba(35,35,35,0.08)",
       }}
       aria-labelledby="activities-heading"
     >
       <div className="max-w-content mx-auto px-8">
-        <div className="mb-16">
-          <div className="fade-up" style={{ opacity: 0 }}>
-            <span
-              className="section-label"
+        {/* Split editorial header */}
+        <div className="mb-16 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div>
+            <div className="fade-up" style={{ opacity: 0 }}>
+              <span
+                className="section-label"
+                style={{
+                  display: "block",
+                  marginBottom: "16px",
+                  color: "var(--theme-accent)",
+                }}
+              >
+                {dict.about.activities.label}
+              </span>
+            </div>
+            <h2
+              id="activities-heading"
+              className="fade-up font-serif"
               style={{
-                display: "block",
-                marginBottom: "20px",
-                color: "var(--theme-accent)",
+                fontSize: "clamp(32px, 3.5vw, 48px)",
+                fontWeight: 600,
+                lineHeight: 1.1,
+                letterSpacing: "-0.01em",
+                color: "#232323",
+                opacity: 0,
               }}
             >
-              {dict.about.activities.label}
-            </span>
+              {dict.about.activities.title}
+            </h2>
           </div>
-          <h2
-            id="activities-heading"
-            className="fade-up font-serif"
+
+          <p
+            className="fade-up"
             style={{
-              fontSize: "clamp(32px, 3.5vw, 48px)",
-              fontWeight: 600,
-              lineHeight: 1.1,
-              letterSpacing: "-0.01em",
-              color: "#232323",
+              fontSize: "15px",
+              lineHeight: 1.7,
+              color: "#555555",
+              maxWidth: "380px",
               opacity: 0,
             }}
           >
-            {dict.about.activities.title}
-          </h2>
+            {locale === "ja"
+              ? "語学教育、文化交流、学術・産業連携を支える6つの主要な柱。"
+              : "Six foundational pillars guiding language education, cultural exchange, and Indo-Japanese collaboration."}
+          </p>
         </div>
 
-        <div
-          className="grid grid-cols-1 gap-px md:grid-cols-3"
-          style={{ border: "1px solid rgba(35,35,35,0.10)" }}
-        >
+        {/* 2-column architectural editorial cards */}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {coreActivities.map((activity, i) => {
             const isHovered = hovered === i
             return (
-              <div
+              <article
                 key={activity.number}
-                className="fade-up"
+                className="fade-up relative overflow-hidden"
                 style={{
                   opacity: 0,
-                  transitionDelay: `${i * 0.08}s`,
-                  padding: "48px 40px",
-                  borderRight:
-                    (i + 1) % 3 !== 0
-                      ? "1px solid rgba(35,35,35,0.10)"
-                      : "none",
-                  borderBottom:
-                    i < 3 ? "1px solid rgba(35,35,35,0.10)" : "none",
-                  backgroundColor: isHovered ? "#232323" : "transparent",
+                  transitionDelay: `${i * 0.07}s`,
+                  padding: "40px 40px 44px",
+                  backgroundColor: isHovered ? "#232323" : "#FFFFFF",
+                  border: isHovered
+                    ? "1px solid rgba(35,35,35,0.9)"
+                    : "1px solid rgba(35,35,35,0.09)",
+                  borderRadius: "2px",
+                  transform: isHovered ? "translateY(-2px)" : "translateY(0)",
+                  boxShadow: isHovered
+                    ? "0 20px 44px rgba(35,35,35,0.14)"
+                    : "0 2px 12px rgba(35,35,35,0.02)",
                   transition:
-                    "background-color 0.35s cubic-bezier(0.16, 1, 0.3, 1)",
+                    "background-color 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease",
                 }}
                 onMouseEnter={() => setHovered(i)}
                 onMouseLeave={() => setHovered(null)}
               >
+                {/* Top accent reveal bar */}
                 <div
-                  className="font-serif font-jp"
-                  style={{
-                    fontSize: "48px",
-                    fontWeight: 400,
-                    color: isHovered
-                      ? "var(--theme-accent)"
-                      : "rgba(166,58,43,0.35)",
-                    lineHeight: 1,
-                    marginBottom: "24px",
-                    transition: "color 0.35s ease",
-                  }}
                   aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: "2px",
+                    backgroundColor: "var(--theme-accent)",
+                    transform: isHovered ? "scaleX(1)" : "scaleX(0)",
+                    transformOrigin: "left",
+                    transition: "transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)",
+                  }}
+                />
+
+                {/* Sculptural background kanji watermark */}
+                <span
+                  aria-hidden="true"
+                  className="font-jp pointer-events-none select-none"
+                  style={{
+                    position: "absolute",
+                    right: "20px",
+                    bottom: "-14px",
+                    fontSize: "136px",
+                    lineHeight: 1,
+                    color: isHovered ? "#FFFFFF" : "#232323",
+                    opacity: isHovered ? 0.05 : 0.035,
+                    fontWeight: 400,
+                    transition: "color 0.35s ease, opacity 0.35s ease",
+                  }}
                 >
                   {activity.kanji}
+                </span>
+
+                {/* Top row: Hanko-style kanji seal + index */}
+                <div className="relative z-10 mb-7 flex items-center justify-between">
+                  <div
+                    className="font-jp flex items-center justify-center"
+                    style={{
+                      width: "44px",
+                      height: "44px",
+                      border: isHovered
+                        ? "1px solid var(--theme-accent)"
+                        : "1px solid rgba(35,35,35,0.14)",
+                      backgroundColor: isHovered
+                        ? "rgba(255,255,255,0.04)"
+                        : "#F8F7F4",
+                      borderRadius: "2px",
+                      fontSize: "20px",
+                      color: "var(--theme-accent)",
+                      transition:
+                        "border-color 0.35s ease, background-color 0.35s ease",
+                    }}
+                    aria-hidden="true"
+                  >
+                    {activity.kanji}
+                  </div>
+
+                  <span
+                    style={{
+                      fontFamily: "var(--font-dm-mono), monospace",
+                      fontSize: "12px",
+                      letterSpacing: "0.18em",
+                      color: isHovered
+                        ? "rgba(248,247,244,0.55)"
+                        : "rgba(35,35,35,0.45)",
+                      fontWeight: 500,
+                      transition: "color 0.35s ease",
+                    }}
+                  >
+                    {activity.number}
+                  </span>
                 </div>
-                <div
-                  style={{
-                    fontSize: "11px",
-                    letterSpacing: "0.15em",
-                    textTransform: "uppercase",
-                    color: "var(--theme-accent)",
-                    fontWeight: 600,
-                    marginBottom: "12px",
-                  }}
-                >
-                  {activity.number}
-                </div>
+
+                {/* Title */}
                 <h3
+                  className="font-serif relative z-10"
                   style={{
-                    fontSize: "18px",
+                    fontSize: "26px",
                     fontWeight: 600,
                     color: isHovered ? "#F8F7F4" : "#232323",
-                    marginBottom: "16px",
-                    lineHeight: 1.3,
+                    marginBottom: "14px",
+                    lineHeight: 1.2,
+                    letterSpacing: "-0.005em",
                     transition: "color 0.35s ease",
                   }}
                 >
                   {activity.title[locale]}
                 </h3>
-                <p
+
+                {/* Expanding accent hairline */}
+                <div
+                  aria-hidden="true"
+                  className="relative z-10"
                   style={{
-                    fontSize: "14px",
+                    width: isHovered ? "48px" : "28px",
+                    height: "1px",
+                    backgroundColor: "var(--theme-accent)",
+                    marginBottom: "16px",
+                    transition: "width 0.35s cubic-bezier(0.16, 1, 0.3, 1)",
+                  }}
+                />
+
+                {/* Description */}
+                <p
+                  className="relative z-10"
+                  style={{
+                    fontSize: "15px",
                     lineHeight: 1.75,
-                    color: isHovered ? "rgba(248,247,244,0.85)" : "#333333",
+                    color: isHovered ? "rgba(248,247,244,0.85)" : "#444444",
                     fontWeight: 400,
+                    maxWidth: "460px",
                     transition: "color 0.35s ease",
                   }}
                 >
                   {activity.description[locale]}
                 </p>
-              </div>
+              </article>
             )
           })}
         </div>
