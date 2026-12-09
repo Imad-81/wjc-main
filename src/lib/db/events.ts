@@ -83,6 +83,9 @@ const getCachedEvents = unstable_cache(
 
 export async function getEvents(): Promise<Event[]> {
   try {
+    if (process.env.NODE_ENV === "development") {
+      return await fetchEventsFromDb()
+    }
     return await getCachedEvents()
   } catch (err) {
     console.error("Error fetching events from DB, falling back to static disaster-recovery data:", err)

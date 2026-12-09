@@ -7,6 +7,8 @@ import { isLocale, type Locale } from "@/i18n/config"
 import { getEvents } from "@/lib/db/events"
 import EventsContent from "./content"
 
+export const dynamic = "force-dynamic"
+
 export async function generateMetadata({
   params,
 }: {

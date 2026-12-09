@@ -23,9 +23,23 @@ export default function EventsSection({
 }) {
   const sectionRef = useReveal<HTMLElement>(120, 0.1)
 
-  // Take the top prioritized events (e.g. Hero #1 + top cards)
-  const sourceEvents = items && items.length > 0 ? items : pastEvents
-  const events = sourceEvents.slice(0, 3)
+  // Prioritize primary Culture & Festivals events matching the Admin Priority Manager,
+  // ordered by isFeatured desc, displayOrder asc, isoDate desc
+  const allEvents = items && items.length > 0 ? items : pastEvents
+  const cultureEvents = allEvents
+    .filter((e) => e.tab === "culture")
+    .sort((a, b) => {
+      if (a.isFeatured !== b.isFeatured) return a.isFeatured ? -1 : 1
+      if ((a.displayOrder ?? 99) !== (b.displayOrder ?? 99))
+        return (a.displayOrder ?? 99) - (b.displayOrder ?? 99)
+      return b.isoDate.localeCompare(a.isoDate)
+    })
+
+  const otherEvents = allEvents
+    .filter((e) => e.tab !== "culture" && e.tab !== "next")
+    .sort((a, b) => (a.displayOrder ?? 99) - (b.displayOrder ?? 99))
+
+  const events = [...cultureEvents, ...otherEvents].slice(0, 3)
 
   return (
     <section

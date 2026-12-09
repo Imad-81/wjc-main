@@ -7,6 +7,7 @@ import { isLocale, type Locale } from "@/i18n/config"
 
 import Hero from "@/components/wjc/hero"
 import AboutSection from "@/components/wjc/sections/about-section"
+import HonoursSection from "@/components/wjc/sections/honours-section"
 import PartnersSection from "@/components/wjc/sections/partners-section"
 import StatsSection from "@/components/wjc/sections/stats-section"
 import EventsSection from "@/components/wjc/sections/events-section"
@@ -16,6 +17,8 @@ import NewsletterSection from "@/components/wjc/sections/newsletter-section"
 import FinalCtaSection from "@/components/wjc/sections/final-cta-section"
 
 import { getEvents } from "@/lib/db/events"
+
+export const dynamic = "force-dynamic"
 
 export async function generateMetadata({
   params,
@@ -42,6 +45,7 @@ export default async function HomePage({
     <>
       <Hero locale={locale} dict={dict} />
       <AboutSection locale={locale} dict={dict} />
+      <HonoursSection locale={locale} />
       <StatsSection locale={locale} dict={dict} />
       <PartnersSection locale={locale} dict={dict} />
       <EventsSection locale={locale} dict={dict} items={events} />
