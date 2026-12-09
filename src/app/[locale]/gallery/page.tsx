@@ -8,6 +8,8 @@ import { getGalleryItems } from "@/lib/db/gallery"
 import GalleryHero from "./hero"
 import GalleryGrid from "./gallery-grid"
 
+export const dynamic = "force-dynamic"
+
 export async function generateMetadata({
   params,
 }: {

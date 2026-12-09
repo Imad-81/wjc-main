@@ -9,6 +9,10 @@ import { revalidateAllCache } from "@/lib/cache"
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
 import { handleApiError } from "@/lib/api-errors"
 
+export const dynamic = "force-dynamic"
+
+const NO_STORE_HEADERS = { "Cache-Control": "no-store, max-age=0" }
+
 function toCleanSlug(prefix: string, title: string): string {
   const base = title
     .toLowerCase()
@@ -185,10 +189,13 @@ export async function GET() {
       prisma.galleryItem.count(),
       prisma.teamMember.count(),
     ])
-    return NextResponse.json({
-      seeded: eventsCount > 0 || galleryCount > 0 || teamCount > 0,
-      counts: { events: eventsCount, gallery: galleryCount, team: teamCount },
-    })
+    return NextResponse.json(
+      {
+        seeded: eventsCount > 0 || galleryCount > 0 || teamCount > 0,
+        counts: { events: eventsCount, gallery: galleryCount, team: teamCount },
+      },
+      { headers: NO_STORE_HEADERS }
+    )
   } catch (error: unknown) {
     return handleApiError(error, "Failed to check seed status")
   }

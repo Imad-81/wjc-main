@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react"
 import { signOut, useSession } from "@/lib/auth-client"
+import { invalidateAdminCache } from "@/lib/admin-cache"
 
 const NAV_ITEMS = [
   { href: "/admin", label: "Dashboard", kanji: "総覧", icon: LayoutDashboard },
@@ -49,6 +50,7 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
   }
 
   const handleSignOut = async () => {
+    invalidateAdminCache()
     try {
       await signOut()
       router.push("/admin/login")

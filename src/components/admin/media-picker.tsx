@@ -32,16 +32,21 @@ export default function MediaPicker({
   const [manualUrl, setManualUrl] = useState(value || "")
   const [filterFolder, setFilterFolder] = useState<string>("all")
 
-  // Load archive on open
+  // Keep manualUrl synced with controlled value
   useEffect(() => {
-    if (!open || tab !== "archive" || archive.length > 0) return
+    setManualUrl(value || "")
+  }, [value])
+
+  // Load fresh archive whenever the archive tab opens
+  useEffect(() => {
+    if (!open || tab !== "archive") return
     let active = true
     const loadArchive = async () => {
       setLoadingArchive(true)
       try {
-        const res = await fetch("/api/admin/media")
+        const res = await fetch("/api/admin/media", { cache: "no-store" })
         const data = await res.json()
-        if (active && data.success) {
+        if (active && res.ok && data.success) {
           setArchive(data.items || [])
         }
       } catch (err) {
@@ -54,7 +59,7 @@ export default function MediaPicker({
     return () => {
       active = false
     }
-  }, [open, tab, archive.length])
+  }, [open, tab])
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -232,7 +237,7 @@ export default function MediaPicker({
                     <input
                       type="file"
                       id="media-upload-input"
-                      accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml"
+                      accept="image/png,image/jpeg,image/webp,image/avif,image/gif"
                       onChange={handleFileUpload}
                       disabled={uploading}
                       className="hidden"
@@ -260,7 +265,7 @@ export default function MediaPicker({
                 <div className="space-y-4">
                   {/* Folder filter */}
                   <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                    {["all", "gallery", "events", "team", "uploads"].map((f) => (
+                    {["all", "gallery", "events", "team", "hero", "uploads"].map((f) => (
                       <button
                         key={f}
                         type="button"

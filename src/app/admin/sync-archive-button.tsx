@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { RefreshCw, CheckCircle2, AlertCircle } from "lucide-react"
+import { invalidateAdminCache } from "@/lib/admin-cache"
 
 export default function SyncArchiveButton() {
   const router = useRouter()
@@ -27,6 +28,7 @@ export default function SyncArchiveButton() {
         throw new Error(data.error || "Sync failed")
       }
 
+      invalidateAdminCache()
       setMessage(data.message || "Database synchronized successfully!")
       router.refresh()
       setTimeout(() => setMessage(null), 5000)

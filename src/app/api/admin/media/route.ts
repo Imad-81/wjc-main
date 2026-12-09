@@ -11,6 +11,10 @@ import {
   isAllowedMediaFolder,
 } from "@/lib/media-utils"
 
+export const dynamic = "force-dynamic"
+
+const NO_STORE_HEADERS = { "Cache-Control": "no-store, max-age=0" }
+
 function resolveSafeR2Key(url: string): string | null {
   const r2PublicBase = (process.env.R2_PUBLIC_URL || "").replace(/\/+$/, "")
 
@@ -220,7 +224,7 @@ export async function GET(request: NextRequest) {
     const items = Array.from(mediaMap.values())
     items.sort((a, b) => b.mtime - a.mtime)
 
-    return NextResponse.json({ success: true, items })
+    return NextResponse.json({ success: true, items }, { headers: NO_STORE_HEADERS })
   } catch (error: unknown) {
     return handleApiError(error, "Failed to scan media")
   }

@@ -27,6 +27,7 @@ export default function AdminUsersPage() {
   const { data: session } = useSession()
   const [users, setUsers] = useState<AdminUser[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
 
   // Modal State
   const [modalOpen, setModalOpen] = useState(false)
@@ -39,14 +40,16 @@ export default function AdminUsersPage() {
 
   const fetchUsers = async () => {
     setLoading(true)
+    setLoadError(null)
     try {
-      const res = await fetch("/api/admin/users")
+      const res = await fetch("/api/admin/users", { cache: "no-store" })
       const data = await res.json()
-      if (data.success) {
-        setUsers(data.users || [])
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Failed to load administrators.")
       }
-    } catch (err) {
-      console.error("Failed to load administrators:", err)
+      setUsers(data.users || [])
+    } catch (err: unknown) {
+      setLoadError((err as Error).message || "Failed to load administrators.")
     } finally {
       setLoading(false)
     }
@@ -157,7 +160,11 @@ export default function AdminUsersPage() {
       </div>
 
       {/* Users List */}
-      {loading ? (
+      {loadError ? (
+        <div className="p-8 text-center rounded-lg bg-rose-950/30 border border-rose-800/50 text-rose-300 font-mono text-xs">
+          {loadError}
+        </div>
+      ) : loading ? (
         <div className="py-20 flex flex-col items-center justify-center text-neutral-400 text-xs font-mono gap-2">
           <Loader2 size={24} className="animate-spin text-[#C9A84C]" />
           <span>Loading authorized accounts...</span>

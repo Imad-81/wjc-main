@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
 import Image from "next/image"
 import {
   Plus,
@@ -42,9 +43,15 @@ const BLANK_ITEM = {
   displayOrder: 0,
 }
 
+const sortGallery = (list: AdminGalleryItem[]) =>
+  [...list].sort((a, b) => a.displayOrder - b.displayOrder || a.id.localeCompare(b.id))
+
 export default function AdminGalleryPage() {
+  const router = useRouter()
   const cachedItems = getAdminCached<AdminGalleryItem[]>("admin-gallery")
-  const [items, setItems] = useState<AdminGalleryItem[]>(cachedItems || [])
+  const [items, setItems] = useState<AdminGalleryItem[]>(
+    cachedItems ? sortGallery(cachedItems) : []
+  )
   const [loading, setLoading] = useState(!cachedItems)
   const [categoryFilter, setCategoryFilter] = useState("all")
 
@@ -61,11 +68,12 @@ export default function AdminGalleryPage() {
     const shouldBeSilent = silent ?? hasCache
     if (!shouldBeSilent) setLoading(true)
     try {
-      const res = await fetch("/api/admin/gallery")
+      const res = await fetch("/api/admin/gallery", { cache: "no-store" })
       const data = await res.json()
-      if (data.success) {
-        setItems(data.items || [])
-        setAdminCached("admin-gallery", data.items || [])
+      if (res.ok && data.success) {
+        const sorted = sortGallery(data.items || [])
+        setItems(sorted)
+        setAdminCached("admin-gallery", sorted)
       }
     } catch (err) {
       console.error(err)
@@ -115,12 +123,13 @@ export default function AdminGalleryPage() {
     try {
       const res = await fetch(`/api/admin/gallery/${id}`, { method: "DELETE" })
       const data = await res.json()
-      if (data.success) {
+      if (res.ok && data.success) {
         setItems((prev) => {
-          const next = prev.filter((i) => i.id !== id)
+          const next = sortGallery(prev.filter((i) => i.id !== id))
           setAdminCached("admin-gallery", next)
           return next
         })
+        router.refresh()
       } else {
         alert(data.error || "Failed to delete")
       }
@@ -149,8 +158,9 @@ export default function AdminGalleryPage() {
         throw new Error(data.error || "Save failed")
       }
 
+      await fetchItems(true)
       setModalOpen(false)
-      fetchItems()
+      router.refresh()
     } catch (err: unknown) {
       setError((err as Error).message || "An error occurred while saving.")
     } finally {
@@ -158,8 +168,12 @@ export default function AdminGalleryPage() {
     }
   }
 
+  const filteredItems = sortGallery(
+    items.filter((item) => categoryFilter === "all" || item.category === categoryFilter)
+  )
+
   const handleMove = async (item: AdminGalleryItem, direction: "up" | "down") => {
-    const list = [...items]
+    const list = [...filteredItems]
     const currentIndex = list.findIndex((i) => i.id === item.id)
     if (currentIndex === -1) return
 
@@ -175,11 +189,14 @@ export default function AdminGalleryPage() {
       displayOrder: idx + 1,
     }))
 
+    const prevItems = items
     setItems((prev) => {
-      const next = prev.map((it) => {
-        const found = payload.find((p) => p.id === it.id)
-        return found ? { ...it, displayOrder: found.displayOrder } : it
-      })
+      const next = sortGallery(
+        prev.map((it) => {
+          const found = payload.find((p) => p.id === it.id)
+          return found ? { ...it, displayOrder: found.displayOrder } : it
+        })
+      )
       setAdminCached("admin-gallery", next)
       return next
     })
@@ -191,18 +208,18 @@ export default function AdminGalleryPage() {
         body: JSON.stringify({ items: payload }),
       })
       const data = await res.json()
-      if (data.success) {
-        setReorderToast(true)
-        setTimeout(() => setReorderToast(false), 3000)
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Failed to reorder gallery")
       }
-    } catch (err) {
-      console.error("Failed to reorder gallery:", err)
+      setReorderToast(true)
+      setTimeout(() => setReorderToast(false), 3000)
+      router.refresh()
+    } catch (err: unknown) {
+      setItems(prevItems)
+      setAdminCached("admin-gallery", prevItems)
+      alert((err as Error).message || "Failed to reorder gallery")
     }
   }
-
-  const filteredItems = items.filter((item) => {
-    return categoryFilter === "all" || item.category === categoryFilter
-  })
 
   return (
     <div className="space-y-6">

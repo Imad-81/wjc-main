@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
 import {
   Plus,
   Search,
@@ -79,7 +80,14 @@ const BLANK_EVENT = {
   displayOrder: 1,
 }
 
+const toCleanSlug = (title: string) =>
+  title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+
 export default function AdminEventsPage() {
+  const router = useRouter()
   const cachedEvents = getAdminCached<AdminEvent[]>("admin-events")
   const [events, setEvents] = useState<AdminEvent[]>(cachedEvents || [])
   const [loading, setLoading] = useState(!cachedEvents)
@@ -94,6 +102,7 @@ export default function AdminEventsPage() {
   // Modal State
   const [modalOpen, setModalOpen] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [slugManuallyEdited, setSlugManuallyEdited] = useState(false)
   const [form, setForm] = useState(BLANK_EVENT)
   const [formLang, setFormLang] = useState<"en" | "ja">("en")
   const [saving, setSaving] = useState(false)
@@ -105,9 +114,9 @@ export default function AdminEventsPage() {
     const shouldBeSilent = silent ?? hasCache
     if (!shouldBeSilent) setLoading(true)
     try {
-      const res = await fetch("/api/admin/events")
+      const res = await fetch("/api/admin/events", { cache: "no-store" })
       const data = await res.json()
-      if (data.success) {
+      if (res.ok && data.success) {
         setEvents(data.events || [])
         setAdminCached("admin-events", data.events || [])
       }
@@ -124,6 +133,7 @@ export default function AdminEventsPage() {
 
   const handleOpenCreate = () => {
     setEditingId(null)
+    setSlugManuallyEdited(false)
     const currentTabEvents = events.filter((e) => e.tab === (tabFilter === "all" ? "culture" : tabFilter))
     setForm({
       ...BLANK_EVENT,
@@ -136,6 +146,7 @@ export default function AdminEventsPage() {
 
   const handleOpenEdit = (e: AdminEvent) => {
     setEditingId(e.id)
+    setSlugManuallyEdited(true)
     setForm({
       slug: e.slug,
       tab: e.tab,
@@ -176,12 +187,13 @@ export default function AdminEventsPage() {
     try {
       const res = await fetch(`/api/admin/events/${id}`, { method: "DELETE" })
       const data = await res.json()
-      if (data.success) {
+      if (res.ok && data.success) {
         setEvents((prev) => {
           const next = prev.filter((item) => item.id !== id)
           setAdminCached("admin-events", next)
           return next
         })
+        router.refresh()
       } else {
         alert(data.error || "Failed to delete")
       }
@@ -235,14 +247,15 @@ export default function AdminEventsPage() {
       })
 
       const data = await res.json()
-      if (!data.success) {
+      if (!res.ok || !data.success) {
         setError(data.error || "Operation failed")
         setSaving(false)
         return
       }
 
-      await fetchEvents()
+      await fetchEvents(true)
       setModalOpen(false)
+      router.refresh()
     } catch (err: unknown) {
       setError((err as Error).message || "Operation failed")
     } finally {
@@ -279,6 +292,7 @@ export default function AdminEventsPage() {
     }))
 
     // Optimistically update state and client cache
+    const prevEvents = events
     setEvents((prev) => {
       const next = prev.map((ev) => {
         const found = reorderPayload.find((p) => p.id === ev.id)
@@ -297,12 +311,16 @@ export default function AdminEventsPage() {
         body: JSON.stringify({ items: reorderPayload }),
       })
       const data = await res.json()
-      if (data.success) {
-        setReorderToast(true)
-        setTimeout(() => setReorderToast(false), 3500)
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Reorder failed")
       }
-    } catch (err) {
-      console.error("Reorder failed:", err)
+      setReorderToast(true)
+      setTimeout(() => setReorderToast(false), 3500)
+      router.refresh()
+    } catch (err: unknown) {
+      setEvents(prevEvents)
+      setAdminCached("admin-events", prevEvents)
+      alert((err as Error).message || "Reorder failed")
     } finally {
       setSavingReorder(false)
     }
@@ -328,6 +346,7 @@ export default function AdminEventsPage() {
     }))
 
     // Optimistically update and cache
+    const prevEvents = events
     setEvents((prev) => {
       const next = prev.map((ev) => {
         const found = reorderPayload.find((p) => p.id === ev.id)
@@ -345,19 +364,23 @@ export default function AdminEventsPage() {
         body: JSON.stringify({ items: reorderPayload }),
       })
       const data = await res.json()
-      if (data.success) {
-        setReorderToast(true)
-        setTimeout(() => setReorderToast(false), 3500)
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Failed to promote to hero")
       }
-    } catch (err) {
-      console.error("Failed to promote to hero:", err)
+      setReorderToast(true)
+      setTimeout(() => setReorderToast(false), 3500)
+      router.refresh()
+    } catch (err: unknown) {
+      setEvents(prevEvents)
+      setAdminCached("admin-events", prevEvents)
+      alert((err as Error).message || "Failed to promote to hero")
     } finally {
       setSavingReorder(false)
     }
   }
 
   // Filter and sort events based on active tab and search
-  const currentTab = tabFilter === "all" ? "culture" : tabFilter
+  const isCultureTab = tabFilter === "culture"
   const activeTabEvents = events
     .filter((e) => tabFilter === "all" || e.tab === tabFilter)
     .filter((e) => {
@@ -377,8 +400,8 @@ export default function AdminEventsPage() {
     })
 
   // In Culture tab, separate the #1 Hero event from secondary grid cards
-  const heroEvent = currentTab === "culture" ? activeTabEvents[0] : null
-  const secondaryEvents = currentTab === "culture" ? activeTabEvents.slice(1) : activeTabEvents
+  const heroEvent = isCultureTab ? activeTabEvents[0] : null
+  const secondaryEvents = isCultureTab ? activeTabEvents.slice(1) : activeTabEvents
 
   return (
     <div className="space-y-6">
@@ -496,7 +519,7 @@ export default function AdminEventsPage() {
         ------------------------------------------------------------- */
         <div className="space-y-6">
           {/* Section 1: Hero Banner (Only in Culture tab or when Hero exists) */}
-          {currentTab === "culture" && heroEvent && (
+          {isCultureTab && heroEvent && (
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -608,7 +631,7 @@ export default function AdminEventsPage() {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-mono text-neutral-400 uppercase tracking-wider">
-                {currentTab === "culture"
+                {isCultureTab
                   ? "Secondary Grid Cards (Sequential Display Order)"
                   : `${tabFilter.toUpperCase()} Live Display Sequence`}
               </span>
@@ -619,9 +642,13 @@ export default function AdminEventsPage() {
 
             <div className="space-y-2.5">
               {secondaryEvents.map((item, index) => {
-                const rankNumber = currentTab === "culture" ? index + 2 : index + 1
-                const isFirst = index === 0
-                const isLast = index === secondaryEvents.length - 1
+                const rankNumber = isCultureTab ? index + 2 : index + 1
+                const sameTabItems = activeTabEvents.filter((e) => e.tab === item.tab)
+                const tabIndex = sameTabItems.findIndex((e) => e.id === item.id)
+                const isFirst = isCultureTab ? index === 0 : tabIndex <= 0
+                const isLast = isCultureTab
+                  ? index === secondaryEvents.length - 1
+                  : tabIndex === sameTabItems.length - 1
 
                 return (
                   <div
@@ -679,7 +706,7 @@ export default function AdminEventsPage() {
                     {/* Reordering & Edit Actions */}
                     <div className="flex items-center gap-1.5 self-end sm:self-center shrink-0">
                       {/* Make Hero Button (Only for Culture Tab) */}
-                      {currentTab === "culture" && (
+                      {isCultureTab && (
                         <button
                           type="button"
                           onClick={() => handlePromoteToHero(item)}
@@ -695,7 +722,7 @@ export default function AdminEventsPage() {
                       {/* Move Up */}
                       <button
                         type="button"
-                        disabled={isFirst && currentTab !== "culture"}
+                        disabled={(isFirst && !isCultureTab) || savingReorder}
                         onClick={() => handleMove(item, "up")}
                         title="Move Up in Priority"
                         className="p-1.5 rounded bg-white/[0.05] hover:bg-white/[0.1] text-neutral-300 disabled:opacity-20 transition-colors cursor-pointer"
@@ -706,7 +733,7 @@ export default function AdminEventsPage() {
                       {/* Move Down */}
                       <button
                         type="button"
-                        disabled={isLast}
+                        disabled={isLast || savingReorder}
                         onClick={() => handleMove(item, "down")}
                         title="Move Down in Priority"
                         className="p-1.5 rounded bg-white/[0.05] hover:bg-white/[0.1] text-neutral-300 disabled:opacity-20 transition-colors cursor-pointer"
@@ -963,12 +990,8 @@ export default function AdminEventsPage() {
                       <button
                         type="button"
                         onClick={() => {
-                          const generated = form.titleEn
-                            .toLowerCase()
-                            .replace(/[^\w\s-]/g, "")
-                            .trim()
-                            .replace(/\s+/g, "-")
-                          setForm({ ...form, slug: generated })
+                          setSlugManuallyEdited(false)
+                          setForm({ ...form, slug: toCleanSlug(form.titleEn) })
                         }}
                         className="text-[10px] font-mono text-[#C9A84C] hover:underline cursor-pointer"
                       >
@@ -980,7 +1003,10 @@ export default function AdminEventsPage() {
                     type="text"
                     required
                     value={form.slug}
-                    onChange={(e) => setForm({ ...form, slug: e.target.value })}
+                    onChange={(e) => {
+                      setSlugManuallyEdited(true)
+                      setForm({ ...form, slug: e.target.value })
+                    }}
                     placeholder="kizuna-matsuri-2026"
                     className="w-full px-3 py-2 text-xs rounded bg-[#0A0A0A] border border-white/10 focus:border-[#C9A84C] focus:outline-none text-[#F7F5F0] font-mono"
                   />
@@ -1065,8 +1091,8 @@ export default function AdminEventsPage() {
                       const val = e.target.value
                       if (formLang === "en") {
                         const autoSlug =
-                          !editingId && !form.slug
-                            ? val.toLowerCase().replace(/[^a-z0-9]+/g, "-")
+                          !editingId && !slugManuallyEdited
+                            ? toCleanSlug(val)
                             : form.slug
                         setForm({ ...form, titleEn: val, slug: autoSlug })
                       } else {
@@ -1092,6 +1118,43 @@ export default function AdminEventsPage() {
                     }
                     placeholder={formLang === "en" ? "FLAGSHIP | CULTURAL" : "旗艦行事 | 文化"}
                     className="w-full px-3 py-2 text-xs rounded bg-[#0A0A0A] border border-white/10 focus:border-[#C9A84C] focus:outline-none text-[#F7F5F0] font-mono"
+                  />
+                </div>
+              </div>
+
+              {/* Location & Time */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[11px] font-mono text-neutral-400 uppercase mb-1">
+                    Location ({formLang.toUpperCase()})
+                  </label>
+                  <input
+                    type="text"
+                    value={formLang === "en" ? form.locationEn : form.locationJa}
+                    onChange={(e) =>
+                      formLang === "en"
+                        ? setForm({ ...form, locationEn: e.target.value })
+                        : setForm({ ...form, locationJa: e.target.value })
+                    }
+                    placeholder={formLang === "en" ? "Woxsen University" : "ウォクセン大学"}
+                    className="w-full px-3 py-2 text-xs rounded bg-[#0A0A0A] border border-white/10 focus:border-[#C9A84C] focus:outline-none text-[#F7F5F0] font-sans"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-mono text-neutral-400 uppercase mb-1">
+                    Time ({formLang.toUpperCase()})
+                  </label>
+                  <input
+                    type="text"
+                    value={formLang === "en" ? form.timeEn : form.timeJa}
+                    onChange={(e) =>
+                      formLang === "en"
+                        ? setForm({ ...form, timeEn: e.target.value })
+                        : setForm({ ...form, timeJa: e.target.value })
+                    }
+                    placeholder={formLang === "en" ? "10:00 AM – 5:00 PM" : "10:00 – 17:00"}
+                    className="w-full px-3 py-2 text-xs rounded bg-[#0A0A0A] border border-white/10 focus:border-[#C9A84C] focus:outline-none text-[#F7F5F0] font-sans"
                   />
                 </div>
               </div>
@@ -1241,29 +1304,46 @@ export default function AdminEventsPage() {
                 </div>
 
                 {form.isUpcoming && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        id="registrationCheck"
-                        checked={form.registrationOpen}
-                        onChange={(e) => setForm({ ...form, registrationOpen: e.target.checked })}
-                        className="accent-[#C9A84C] cursor-pointer"
-                      />
-                      <label htmlFor="registrationCheck" className="text-xs text-neutral-400 cursor-pointer">
-                        Registration Open
-                      </label>
+                  <div className="space-y-3 pt-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          id="registrationCheck"
+                          checked={form.registrationOpen}
+                          onChange={(e) => setForm({ ...form, registrationOpen: e.target.checked })}
+                          className="accent-[#C9A84C] cursor-pointer"
+                        />
+                        <label htmlFor="registrationCheck" className="text-xs text-neutral-400 cursor-pointer">
+                          Registration Open
+                        </label>
+                      </div>
+
+                      <div>
+                        <input
+                          type="text"
+                          value={(formLang === "en" ? form.statusEn : form.statusJa) || ""}
+                          onChange={(e) =>
+                            formLang === "en"
+                              ? setForm({ ...form, statusEn: e.target.value })
+                              : setForm({ ...form, statusJa: e.target.value })
+                          }
+                          placeholder={
+                            formLang === "en"
+                              ? "Status pill EN (e.g. 'Happening Today')"
+                              : "Status pill JA (例: 本日開催)"
+                          }
+                          className="w-full px-3 py-1.5 text-xs rounded bg-[#141414] border border-white/10 text-neutral-200 font-mono"
+                        />
+                      </div>
                     </div>
 
-                    <div>
-                      <input
-                        type="text"
-                        value={form.statusEn || ""}
-                        onChange={(e) => setForm({ ...form, statusEn: e.target.value })}
-                        placeholder="Status pill (e.g. 'Happening Today')"
-                        className="w-full px-3 py-1.5 text-xs rounded bg-[#141414] border border-white/10 text-neutral-200 font-mono"
-                      />
-                    </div>
+                    <MediaPicker
+                      label="Upcoming Poster Image (Optional)"
+                      folder="events"
+                      value={form.posterSrc || ""}
+                      onChange={(url) => setForm({ ...form, posterSrc: url })}
+                    />
                   </div>
                 )}
               </div>

@@ -16,6 +16,8 @@ import EventRsvpModal from "@/components/wjc/event-rsvp-modal"
 
 import { prisma } from "@/lib/prisma"
 
+export const dynamic = "force-dynamic"
+
 export async function generateStaticParams() {
   try {
     const dbEvents = await prisma.event.findMany({

@@ -127,6 +127,9 @@ const getCachedEventBySlug = unstable_cache(
  */
 export async function getEventBySlug(slug: string): Promise<Event | undefined> {
   try {
+    if (process.env.NODE_ENV === "development") {
+      return await fetchEventBySlugFromDb(slug)
+    }
     return await getCachedEventBySlug(slug)
   } catch (err) {
     console.error(`Error fetching event by slug "${slug}", falling back to static disaster-recovery data:`, err)

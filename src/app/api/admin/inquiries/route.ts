@@ -8,6 +8,8 @@ import { inquiryStatusEnum } from "@/lib/validations"
 
 export const dynamic = "force-dynamic"
 
+const NO_STORE_HEADERS = { "Cache-Control": "no-store, max-age=0" }
+
 /**
  * Escapes a CSV cell and neutralizes spreadsheet formula injection (=, +, -, @, tab, CR).
  */
@@ -194,19 +196,22 @@ export async function GET(request: NextRequest) {
       }),
     ])
 
-    return NextResponse.json({
-      success: true,
-      page,
-      limit,
-      counts: {
-        subscribers: subscriberCount,
-        registrations: registrationCount,
-        inquiries: inquiryCount,
+    return NextResponse.json(
+      {
+        success: true,
+        page,
+        limit,
+        counts: {
+          subscribers: subscriberCount,
+          registrations: registrationCount,
+          inquiries: inquiryCount,
+        },
+        recentSubscribers,
+        recentRegistrations,
+        recentInquiries,
       },
-      recentSubscribers,
-      recentRegistrations,
-      recentInquiries,
-    })
+      { headers: NO_STORE_HEADERS }
+    )
   } catch (error: unknown) {
     return handleApiError(error, "Failed to fetch inquiries data")
   }

@@ -36,9 +36,9 @@ export default function AdminMediaPage() {
   const fetchMedia = async () => {
     setLoading(true)
     try {
-      const res = await fetch("/api/admin/media")
+      const res = await fetch("/api/admin/media", { cache: "no-store" })
       const data = await res.json()
-      if (data.success) {
+      if (res.ok && data.success) {
         setMedia(data.items || [])
       }
     } catch (err) {
@@ -52,9 +52,9 @@ export default function AdminMediaPage() {
     let active = true
     const init = async () => {
       try {
-        const res = await fetch("/api/admin/media")
+        const res = await fetch("/api/admin/media", { cache: "no-store" })
         const data = await res.json()
-        if (active && data.success) {
+        if (active && res.ok && data.success) {
           setMedia(data.items || [])
         }
       } catch (err) {
@@ -203,6 +203,7 @@ export default function AdminMediaPage() {
             <option value="events">To: /events</option>
             <option value="gallery">To: /gallery</option>
             <option value="team">To: /team</option>
+            <option value="hero">To: /hero</option>
           </select>
 
           <label className="inline-flex items-center gap-2 px-4 py-2 rounded bg-[#C9A84C] hover:bg-[#D4A94D] text-[#0A0A0A] font-semibold text-xs font-mono uppercase tracking-wider transition-all cursor-pointer shadow-[0_0_15px_rgba(201,168,76,0.2)]">
@@ -211,7 +212,7 @@ export default function AdminMediaPage() {
             <input
               type="file"
               multiple
-              accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml"
+              accept="image/png,image/jpeg,image/webp,image/avif,image/gif"
               onChange={handleUpload}
               disabled={uploading}
               className="hidden"
@@ -235,7 +236,7 @@ export default function AdminMediaPage() {
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row gap-4 justify-between items-stretch sm:items-center">
         <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
-          {["all", "uploads", "events", "gallery", "team", "hero-banner"].map((f) => (
+          {["all", "uploads", "events", "gallery", "team", "hero", "hero-banner"].map((f) => (
             <button
               key={f}
               onClick={() => setFolderFilter(f)}

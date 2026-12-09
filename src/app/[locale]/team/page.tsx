@@ -7,6 +7,8 @@ import { isLocale, type Locale } from "@/i18n/config"
 import { getTeamData } from "@/lib/db/team"
 import TeamContent from "./content"
 
+export const dynamic = "force-dynamic"
+
 export async function generateMetadata({
   params,
 }: {

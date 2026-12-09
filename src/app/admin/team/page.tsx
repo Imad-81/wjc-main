@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
 import Image from "next/image"
 import {
   Plus,
@@ -50,6 +51,7 @@ const BLANK_MEMBER = {
 }
 
 export default function AdminTeamPage() {
+  const router = useRouter()
   const cachedMembers = getAdminCached<AdminTeamMember[]>("admin-team")
   const [members, setMembers] = useState<AdminTeamMember[]>(cachedMembers || [])
   const [loading, setLoading] = useState(!cachedMembers)
@@ -69,9 +71,9 @@ export default function AdminTeamPage() {
     const shouldBeSilent = silent ?? hasCache
     if (!shouldBeSilent) setLoading(true)
     try {
-      const res = await fetch("/api/admin/team")
+      const res = await fetch("/api/admin/team", { cache: "no-store" })
       const data = await res.json()
-      if (data.success) {
+      if (res.ok && data.success) {
         setMembers(data.members || [])
         setAdminCached("admin-team", data.members || [])
       }
@@ -128,12 +130,13 @@ export default function AdminTeamPage() {
     try {
       const res = await fetch(`/api/admin/team/${id}`, { method: "DELETE" })
       const data = await res.json()
-      if (data.success) {
+      if (res.ok && data.success) {
         setMembers((prev) => {
           const next = prev.filter((m) => m.id !== id)
           setAdminCached("admin-team", next)
           return next
         })
+        router.refresh()
       } else {
         alert(data.error || "Failed to delete")
       }
@@ -162,8 +165,9 @@ export default function AdminTeamPage() {
         throw new Error(data.error || "Save failed")
       }
 
+      await fetchMembers(true)
       setModalOpen(false)
-      fetchMembers()
+      router.refresh()
     } catch (err: unknown) {
       setError((err as Error).message || "An error occurred while saving.")
     } finally {
@@ -174,7 +178,7 @@ export default function AdminTeamPage() {
   const handleMove = async (member: AdminTeamMember, direction: "up" | "down") => {
     const tabMembers = members
       .filter((m) => m.category === member.category)
-      .sort((a, b) => a.displayOrder - b.displayOrder)
+      .sort((a, b) => a.displayOrder - b.displayOrder || a.id.localeCompare(b.id))
 
     const currentIndex = tabMembers.findIndex((m) => m.id === member.id)
     if (currentIndex === -1) return
@@ -192,6 +196,7 @@ export default function AdminTeamPage() {
       displayOrder: idx + 1,
     }))
 
+    const prevMembers = members
     setMembers((prev) => {
       const next = prev.map((m) => {
         const found = payload.find((p) => p.id === m.id)
@@ -208,18 +213,22 @@ export default function AdminTeamPage() {
         body: JSON.stringify({ items: payload }),
       })
       const data = await res.json()
-      if (data.success) {
-        setReorderToast(true)
-        setTimeout(() => setReorderToast(false), 3000)
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Failed to reorder team")
       }
-    } catch (err) {
-      console.error("Failed to reorder team:", err)
+      setReorderToast(true)
+      setTimeout(() => setReorderToast(false), 3000)
+      router.refresh()
+    } catch (err: unknown) {
+      setMembers(prevMembers)
+      setAdminCached("admin-team", prevMembers)
+      alert((err as Error).message || "Failed to reorder team")
     }
   }
 
   const filteredMembers = members
     .filter((m) => m.category === categoryTab)
-    .sort((a, b) => a.displayOrder - b.displayOrder)
+    .sort((a, b) => a.displayOrder - b.displayOrder || a.id.localeCompare(b.id))
 
   return (
     <div className="space-y-6">

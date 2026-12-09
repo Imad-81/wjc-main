@@ -5,6 +5,10 @@ import { revalidateGalleryCache } from "@/lib/cache"
 import { galleryCreateSchema } from "@/lib/validations"
 import { handleApiError, parseJsonBody } from "@/lib/api-errors"
 
+export const dynamic = "force-dynamic"
+
+const NO_STORE_HEADERS = { "Cache-Control": "no-store, max-age=0" }
+
 export async function GET() {
   try {
     const { error: authError } = await requireAdminSession()
@@ -13,7 +17,7 @@ export async function GET() {
     const items = await prisma.galleryItem.findMany({
       orderBy: [{ displayOrder: "asc" }, { createdAt: "desc" }],
     })
-    return NextResponse.json({ success: true, items })
+    return NextResponse.json({ success: true, items }, { headers: NO_STORE_HEADERS })
   } catch (error: unknown) {
     return handleApiError(error, "Failed to fetch gallery items")
   }

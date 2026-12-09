@@ -8,6 +8,8 @@ import { handleApiError, parseJsonBody } from "@/lib/api-errors"
 
 export const dynamic = "force-dynamic"
 
+const NO_STORE_HEADERS = { "Cache-Control": "no-store, max-age=0" }
+
 export async function GET() {
   try {
     const { error: authError } = await requireAdminSession()
@@ -24,7 +26,7 @@ export async function GET() {
       orderBy: { createdAt: "asc" },
     })
 
-    return NextResponse.json({ success: true, users })
+    return NextResponse.json({ success: true, users }, { headers: NO_STORE_HEADERS })
   } catch (error: unknown) {
     return handleApiError(error, "Failed to fetch users")
   }

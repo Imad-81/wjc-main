@@ -36,6 +36,9 @@ const getCachedGalleryItems = unstable_cache(
 
 export async function getGalleryItems(): Promise<GalleryItem[]> {
   try {
+    if (process.env.NODE_ENV === "development") {
+      return await fetchGalleryItemsFromDb()
+    }
     return await getCachedGalleryItems()
   } catch (err) {
     console.error("Error fetching gallery from DB, falling back to static disaster-recovery data:", err)

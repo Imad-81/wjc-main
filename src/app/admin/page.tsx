@@ -1,4 +1,3 @@
-import { unstable_cache } from "next/cache"
 import { prisma } from "@/lib/prisma"
 import Link from "next/link"
 import {
@@ -13,7 +12,6 @@ import {
   MessageSquare,
 } from "lucide-react"
 import SyncArchiveButton from "./sync-archive-button"
-import { CACHE_TAGS } from "@/lib/cache"
 import { isR2Configured } from "@/lib/r2"
 
 export const metadata = {
@@ -22,45 +20,38 @@ export const metadata = {
 
 export const dynamic = "force-dynamic"
 
-const getDashboardCounts = unstable_cache(
-  async () => {
-    const [
-      eventsTotal,
-      upcomingTotal,
-      galleryTotal,
-      facultyTotal,
-      studentsTotal,
-      subscribersTotal,
-      registrationsTotal,
-      inquiriesTotal,
-    ] = await Promise.all([
-      prisma.event.count({ where: { isUpcoming: false } }),
-      prisma.event.count({ where: { isUpcoming: true } }),
-      prisma.galleryItem.count(),
-      prisma.teamMember.count({ where: { category: "faculty" } }),
-      prisma.teamMember.count({ where: { category: "student" } }),
-      prisma.newsletterSubscriber.count(),
-      prisma.eventRegistration.count(),
-      prisma.inquiry.count(),
-    ])
+async function getDashboardCounts() {
+  const [
+    eventsTotal,
+    upcomingTotal,
+    galleryTotal,
+    facultyTotal,
+    studentsTotal,
+    subscribersTotal,
+    registrationsTotal,
+    inquiriesTotal,
+  ] = await Promise.all([
+    prisma.event.count({ where: { isUpcoming: false } }),
+    prisma.event.count({ where: { isUpcoming: true } }),
+    prisma.galleryItem.count(),
+    prisma.teamMember.count({ where: { category: "faculty" } }),
+    prisma.teamMember.count({ where: { category: "student" } }),
+    prisma.newsletterSubscriber.count(),
+    prisma.eventRegistration.count(),
+    prisma.inquiry.count(),
+  ])
 
-    return {
-      events: eventsTotal,
-      upcomingEvents: upcomingTotal,
-      gallery: galleryTotal,
-      teamFaculty: facultyTotal,
-      teamStudents: studentsTotal,
-      subscribers: subscribersTotal,
-      registrations: registrationsTotal,
-      inquiries: inquiriesTotal,
-    }
-  },
-  ["admin-dashboard-counts"],
-  {
-    tags: [CACHE_TAGS.DASHBOARD],
-    revalidate: 3600,
+  return {
+    events: eventsTotal,
+    upcomingEvents: upcomingTotal,
+    gallery: galleryTotal,
+    teamFaculty: facultyTotal,
+    teamStudents: studentsTotal,
+    subscribers: subscribersTotal,
+    registrations: registrationsTotal,
+    inquiries: inquiriesTotal,
   }
-)
+}
 
 export default async function AdminDashboardPage() {
   let dbOnline = true

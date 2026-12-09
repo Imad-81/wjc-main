@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
+import { useRouter } from "next/navigation"
 import {
   Mail,
   Ticket,
@@ -51,6 +52,7 @@ interface Inquiry {
 const PAGE_SIZE = 25
 
 export default function AdminInquiriesPage() {
+  const router = useRouter()
   const [tab, setTab] = useState<"subscribers" | "registrations" | "inquiries">("subscribers")
   const [subscribers, setSubscribers] = useState<Subscriber[]>([])
   const [registrations, setRegistrations] = useState<Registration[]>([])
@@ -73,7 +75,9 @@ export default function AdminInquiriesPage() {
       if (search.trim()) {
         params.set("q", search.trim())
       }
-      const res = await fetch(`/api/admin/inquiries?${params.toString()}`)
+      const res = await fetch(`/api/admin/inquiries?${params.toString()}`, {
+        cache: "no-store",
+      })
       const data = await res.json()
       if (!res.ok || !data.success) {
         throw new Error(data.error || "Failed to load inquiries data")
@@ -113,6 +117,7 @@ export default function AdminInquiriesPage() {
         throw new Error(data.error || "Failed to update inquiry status")
       }
       setInquiries((prev) => prev.map((inq) => (inq.id === id ? { ...inq, status } : inq)))
+      router.refresh()
     } catch (err: unknown) {
       alert((err as Error).message || "Failed to update inquiry status")
     }
@@ -130,6 +135,7 @@ export default function AdminInquiriesPage() {
         throw new Error(data.error || "Failed to update subscriber status")
       }
       setSubscribers((prev) => prev.map((s) => (s.id === id ? { ...s, isActive } : s)))
+      router.refresh()
     } catch (err: unknown) {
       alert((err as Error).message || "Failed to update subscriber status")
     }
@@ -150,6 +156,7 @@ export default function AdminInquiriesPage() {
       const data = await res.json()
       if (data.success) {
         fetchData()
+        router.refresh()
       } else {
         alert(data.error || "Delete failed")
       }

@@ -52,6 +52,9 @@ export async function getTeamData(): Promise<{
   studentLeadership: TeamMember[]
 }> {
   try {
+    if (process.env.NODE_ENV === "development") {
+      return await fetchTeamDataFromDb()
+    }
     return await getCachedTeamData()
   } catch (err) {
     console.error("Error fetching team from DB, falling back to static disaster-recovery data:", err)

@@ -5,6 +5,10 @@ import { revalidateTeamCache } from "@/lib/cache"
 import { teamCreateSchema } from "@/lib/validations"
 import { handleApiError, parseJsonBody } from "@/lib/api-errors"
 
+export const dynamic = "force-dynamic"
+
+const NO_STORE_HEADERS = { "Cache-Control": "no-store, max-age=0" }
+
 export async function GET() {
   try {
     const { error: authError } = await requireAdminSession()
@@ -13,7 +17,7 @@ export async function GET() {
     const members = await prisma.teamMember.findMany({
       orderBy: [{ displayOrder: "asc" }, { createdAt: "asc" }],
     })
-    return NextResponse.json({ success: true, members })
+    return NextResponse.json({ success: true, members }, { headers: NO_STORE_HEADERS })
   } catch (error: unknown) {
     return handleApiError(error, "Failed to fetch team members")
   }
