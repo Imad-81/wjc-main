@@ -85,7 +85,7 @@ export default function EventRsvpModal({
       <button
         type="button"
         onClick={handleOpen}
-        className={`inline-flex items-center gap-2 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] transition-all duration-300 ${
+        className={`inline-flex items-center gap-2 px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.16em] transition-all duration-300 ${
           className || "bg-[var(--theme-accent,#c59b27)] text-[#141210] hover:bg-white hover:text-black shadow-lg hover:shadow-xl"
         }`}
       >
@@ -109,7 +109,7 @@ export default function EventRsvpModal({
           <div className="relative w-full max-w-lg overflow-hidden border border-[#c59b27]/30 bg-[#171513] text-[#f2efe9] shadow-2xl transition-all">
             {/* Header bar */}
             <div className="flex items-center justify-between border-b border-[#2d2925] px-6 py-5">
-              <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-[#c59b27]">
+              <div className="flex items-center gap-2 text-sm uppercase tracking-[0.18em] text-[#c59b27]">
                 <Sparkles className="size-3.5" />
                 <span>{isJa ? "イベント参加登録" : "Event RSVP"}</span>
               </div>
@@ -132,13 +132,13 @@ export default function EventRsvpModal({
                   <h3 className="font-serif text-2xl text-[#f2efe9] mb-2">
                     {isJa ? "登録が完了しました" : "Registration Confirmed"}
                   </h3>
-                  <p className="text-sm text-[#a89e92] max-w-md mx-auto leading-relaxed mb-6">
+                  <p className="text-base text-[#a89e92] max-w-md mx-auto leading-relaxed mb-6">
                     {feedbackMessage}
                   </p>
                   <button
                     type="button"
                     onClick={handleClose}
-                    className="inline-flex items-center justify-center px-6 py-2.5 text-xs font-semibold uppercase tracking-wider bg-[#25221e] hover:bg-[#322e29] text-[#f2efe9] border border-[#3d3832] transition-colors"
+                    className="inline-flex items-center justify-center px-6 py-2.5 text-sm font-semibold uppercase tracking-wider bg-[#25221e] hover:bg-[#322e29] text-[#f2efe9] border border-[#3d3832] transition-colors"
                   >
                     {isJa ? "閉じる" : "Close"}
                   </button>
@@ -146,10 +146,10 @@ export default function EventRsvpModal({
               ) : (
                 <>
                   <div className="mb-6">
-                    <h2 className="font-serif text-xl sm:text-2xl text-[#f2efe9] leading-snug">
+                    <h2 className="font-serif text-2xl sm:text-3xl text-[#f2efe9] leading-snug">
                       {title}
                     </h2>
-                    <p className="mt-1 text-xs text-[#d4ccc3] leading-relaxed">
+                    <p className="mt-1.5 text-sm text-[#d4ccc3] leading-relaxed">
                       {isJa
                         ? "以下のフォームにご記入の上、送信してください。確認メールおよび詳細情報をお送りします。"
                         : "Complete the form below to reserve your place. We will keep you updated with event announcements."}
@@ -157,14 +157,14 @@ export default function EventRsvpModal({
                   </div>
 
                   {status === "error" && (
-                    <div className="mb-5 rounded border border-rose-500/30 bg-rose-950/40 px-4 py-3 text-xs text-rose-300">
+                    <div className="mb-5 rounded border border-rose-500/30 bg-rose-950/40 px-4 py-3 text-sm text-rose-300">
                       {feedbackMessage}
                     </div>
                   )}
 
                   <form onSubmit={handleSubmit} className="space-y-4">
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-[0.14em] text-[#d4ccc3] mb-1.5">
+                      <label className="block text-sm font-semibold uppercase tracking-[0.12em] text-[#d4ccc3] mb-1.5">
                         {isJa ? "氏名 *" : "Full Name *"}
                       </label>
                       <input
@@ -173,12 +173,12 @@ export default function EventRsvpModal({
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder={isJa ? "山田 太郎" : "Jane Doe"}
-                        className="w-full bg-[#100e0d] border border-[#2d2925] px-3.5 py-2.5 text-sm text-[#f2efe9] placeholder-[#80786f] focus:border-[#c59b27] focus:outline-none transition-colors"
+                        className="w-full bg-[#100e0d] border border-[#2d2925] px-3.5 py-2.5 text-base text-[#f2efe9] placeholder-[#80786f] focus:border-[#c59b27] focus:outline-none transition-colors"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-[0.14em] text-[#d4ccc3] mb-1.5">
+                      <label className="block text-sm font-semibold uppercase tracking-[0.12em] text-[#d4ccc3] mb-1.5">
                         {isJa ? "メールアドレス *" : "Email Address *"}
                       </label>
                       <input
@@ -187,12 +187,12 @@ export default function EventRsvpModal({
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="you@domain.com"
-                        className="w-full bg-[#100e0d] border border-[#2d2925] px-3.5 py-2.5 text-sm text-[#f2efe9] placeholder-[#80786f] focus:border-[#c59b27] focus:outline-none transition-colors"
+                        className="w-full bg-[#100e0d] border border-[#2d2925] px-3.5 py-2.5 text-base text-[#f2efe9] placeholder-[#80786f] focus:border-[#c59b27] focus:outline-none transition-colors"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-[0.14em] text-[#d4ccc3] mb-1.5">
+                      <label className="block text-sm font-semibold uppercase tracking-[0.12em] text-[#d4ccc3] mb-1.5">
                         {isJa ? "電話番号 (任意)" : "Phone Number (Optional)"}
                       </label>
                       <input
@@ -200,12 +200,12 @@ export default function EventRsvpModal({
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+91 / +81 ..."
-                        className="w-full bg-[#100e0d] border border-[#2d2925] px-3.5 py-2.5 text-sm text-[#f2efe9] placeholder-[#80786f] focus:border-[#c59b27] focus:outline-none transition-colors"
+                        className="w-full bg-[#100e0d] border border-[#2d2925] px-3.5 py-2.5 text-base text-[#f2efe9] placeholder-[#80786f] focus:border-[#c59b27] focus:outline-none transition-colors"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-[0.14em] text-[#d4ccc3] mb-1.5">
+                      <label className="block text-sm font-semibold uppercase tracking-[0.12em] text-[#d4ccc3] mb-1.5">
                         {isJa ? "ご質問・特記事項 (任意)" : "Notes or Inquiries (Optional)"}
                       </label>
                       <textarea
@@ -213,7 +213,7 @@ export default function EventRsvpModal({
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
                         placeholder={isJa ? "参加にあたっての要望など" : "Dietary restrictions, seating preferences..."}
-                        className="w-full bg-[#100e0d] border border-[#2d2925] px-3.5 py-2.5 text-sm text-[#f2efe9] placeholder-[#80786f] focus:border-[#c59b27] focus:outline-none transition-colors resize-none"
+                        className="w-full bg-[#100e0d] border border-[#2d2925] px-3.5 py-2.5 text-base text-[#f2efe9] placeholder-[#80786f] focus:border-[#c59b27] focus:outline-none transition-colors resize-none"
                       />
                     </div>
 
@@ -221,7 +221,7 @@ export default function EventRsvpModal({
                       <button
                         type="submit"
                         disabled={isPending}
-                        className="w-full flex items-center justify-center gap-2 bg-[#c59b27] hover:bg-[#d8ab31] text-[#141210] font-semibold text-xs uppercase tracking-[0.18em] py-3.5 transition-colors disabled:opacity-50"
+                        className="w-full flex items-center justify-center gap-2 bg-[#c59b27] hover:bg-[#d8ab31] text-[#141210] font-semibold text-sm uppercase tracking-[0.16em] py-3.5 transition-colors disabled:opacity-50"
                       >
                         {isPending ? (
                           <>

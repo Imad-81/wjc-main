@@ -59,7 +59,7 @@ export default function CommunitySection({
           <p
             className="fade-up mx-auto"
             style={{
-              fontSize: "17px",
+              fontSize: "18.5px",
               lineHeight: 1.7,
               maxWidth: "520px",
               fontWeight: 400,
@@ -102,7 +102,7 @@ export default function CommunitySection({
                     position: "absolute",
                     top: "20px",
                     right: "20px",
-                    fontSize: "9px",
+                    fontSize: "11px",
                     letterSpacing: "0.15em",
                     color: "var(--theme-accent)",
                     fontWeight: 600,
@@ -116,7 +116,7 @@ export default function CommunitySection({
               <div className="mb-8">
                 <p
                   style={{
-                    fontSize: "12px",
+                    fontSize: "13.5px",
                     letterSpacing: "0.15em",
                     color: "#383838",
                     textTransform: "uppercase",
@@ -129,7 +129,7 @@ export default function CommunitySection({
                 <h3
                   className="font-serif"
                   style={{
-                    fontSize: "24px",
+                    fontSize: "26px",
                     fontWeight: 600,
                     lineHeight: 1.2,
                     marginBottom: "20px",
@@ -158,7 +158,7 @@ export default function CommunitySection({
                   </p>
                   <p
                     style={{
-                      fontSize: "13px",
+                      fontSize: "14.5px",
                       color: "#4A4A4A",
                       marginTop: "6px",
                       fontWeight: 500,
@@ -175,7 +175,7 @@ export default function CommunitySection({
                     key={benefit}
                     className="flex items-start gap-3"
                     style={{
-                      fontSize: "14px",
+                      fontSize: "15.5px",
                       color: "#333333",
                       lineHeight: 1.5,
                       fontWeight: 400,
@@ -202,7 +202,7 @@ export default function CommunitySection({
                 className="btn-lift inline-flex w-full items-center justify-center"
                 style={{
                   padding: "13px 24px",
-                  fontSize: "12px",
+                  fontSize: "13.5px",
                   fontWeight: 600,
                   letterSpacing: "0.1em",
                   textTransform: "uppercase",

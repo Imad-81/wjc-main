@@ -92,7 +92,7 @@ export default function NewsletterSection({
             <p
               className="fade-up"
               style={{
-                fontSize: "16px",
+                fontSize: "17.5px",
                 lineHeight: 1.8,
                 maxWidth: "440px",
                 fontWeight: 400,
@@ -128,7 +128,7 @@ export default function NewsletterSection({
                 </p>
                 <p
                   style={{
-                    fontSize: "14px",
+                    fontSize: "15.5px",
                     letterSpacing: "0.06em",
                     color: "#5B5B5B",
                   }}
@@ -141,7 +141,7 @@ export default function NewsletterSection({
             ) : (
               <form onSubmit={handleSubmit}>
                 {errorMessage && (
-                  <div className="mb-4 p-3 rounded bg-rose-900/10 border border-rose-600/30 text-rose-800 text-xs">
+                  <div className="mb-4 p-3 rounded bg-rose-900/10 border border-rose-600/30 text-rose-800 text-sm">
                     {errorMessage}
                   </div>
                 )}
@@ -171,7 +171,7 @@ export default function NewsletterSection({
                       background: "rgba(248,247,244,0.70)",
                       border: "1px solid rgba(35,35,35,0.18)",
                       padding: "0 16px",
-                      fontSize: "16px",
+                      fontSize: "17px",
                       color: "#232323",
                       outline: "none",
                       transition: "border-color 0.3s ease",
@@ -193,7 +193,7 @@ export default function NewsletterSection({
                     backgroundColor: "var(--theme-accent)",
                     color: "#F8F7F4",
                     height: "52px",
-                    fontSize: "13px",
+                    fontSize: "14px",
                     fontWeight: 600,
                     letterSpacing: "0.1em",
                     textTransform: "uppercase",

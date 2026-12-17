@@ -242,6 +242,8 @@
     color: var(--foreground);
     font-family: var(--font-dm-sans), "DM Sans", ui-sans-serif, system-ui,
       sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
     font-weight: 400;
     -webkit-font-smoothing: antialiased;
   }
@@ -269,8 +271,8 @@
 
   /* The small uppercase eyebrow that opens nearly every section. */
   .section-label {
-    font-size: 11px;
-    letter-spacing: 0.20em;
+    font-size: 13px;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
     font-family: var(--font-dm-sans), "DM Sans", sans-serif;
     font-weight: 600;

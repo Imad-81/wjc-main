@@ -23,7 +23,7 @@ function HeroJlpt({ locale, dict }: SectionProps) {
     <section
       ref={ref}
       className="relative overflow-hidden"
-      style={{ minHeight: "80vh", paddingTop: "72px" }}
+      style={{ minHeight: "80vh", paddingTop: "84px" }}
       aria-label={dict.jlpt.metaTitle}
     >
       <div className="absolute inset-0 z-0">
@@ -88,7 +88,7 @@ function HeroJlpt({ locale, dict }: SectionProps) {
         <p
           className="fade-up"
           style={{
-            fontSize: "18px",
+            fontSize: "19px",
             color: "rgba(247,245,240,0.90)",
             lineHeight: 1.75,
             maxWidth: "520px",
@@ -107,7 +107,7 @@ function HeroJlpt({ locale, dict }: SectionProps) {
               backgroundColor: "var(--theme-accent)",
               color: "var(--theme-ivory)",
               padding: "15px 40px",
-              fontSize: "12px",
+              fontSize: "13.5px",
               fontWeight: 600,
               letterSpacing: "0.1em",
               textTransform: "uppercase",
@@ -123,7 +123,7 @@ function HeroJlpt({ locale, dict }: SectionProps) {
               border: "1px solid rgba(247,245,240,0.25)",
               color: "var(--theme-ivory)",
               padding: "15px 40px",
-              fontSize: "12px",
+              fontSize: "13.5px",
               fontWeight: 500,
               letterSpacing: "0.1em",
               textTransform: "uppercase",
@@ -185,7 +185,7 @@ function WhySection({ locale, dict }: SectionProps) {
             <p
               className="fade-up"
               style={{
-                fontSize: "16px",
+                fontSize: "17.5px",
                 lineHeight: 1.85,
                 color: "#333333",
                 fontWeight: 400,
@@ -228,7 +228,7 @@ function WhySection({ locale, dict }: SectionProps) {
               </div>
               <h3
                 style={{
-                  fontSize: "17px",
+                  fontSize: "19px",
                   fontWeight: 600,
                   color: "#232323",
                   marginBottom: "12px",
@@ -239,7 +239,7 @@ function WhySection({ locale, dict }: SectionProps) {
               </h3>
               <p
                 style={{
-                  fontSize: "14px",
+                  fontSize: "15.5px",
                   lineHeight: 1.8,
                   color: "#333333",
                   fontWeight: 400,
@@ -266,7 +266,7 @@ function CoursesSection({ locale, dict }: SectionProps) {
       style={{
         backgroundColor: "#232323",
         padding: "140px 0",
-        scrollMarginTop: "72px",
+        scrollMarginTop: "84px",
       }}
       aria-labelledby="courses-heading"
     >
@@ -350,7 +350,7 @@ function CoursesSection({ locale, dict }: SectionProps) {
 
                 <div
                   style={{
-                    fontSize: "11px",
+                    fontSize: "12.5px",
                     letterSpacing: "0.15em",
                     textTransform: "uppercase",
                     color: course.accent,
@@ -363,7 +363,7 @@ function CoursesSection({ locale, dict }: SectionProps) {
                 <h3
                   className="font-serif"
                   style={{
-                    fontSize: "28px",
+                    fontSize: "30px",
                     fontWeight: 600,
                     color: "var(--theme-ivory)",
                     marginBottom: "4px",
@@ -373,7 +373,7 @@ function CoursesSection({ locale, dict }: SectionProps) {
                 </h3>
                 <p
                   style={{
-                    fontSize: "13px",
+                    fontSize: "14.5px",
                     color: "rgba(247,245,240,0.78)",
                     marginBottom: "24px",
                     fontStyle: "italic",
@@ -387,7 +387,7 @@ function CoursesSection({ locale, dict }: SectionProps) {
 
                 <p
                   style={{
-                    fontSize: "14px",
+                    fontSize: "15.5px",
                     lineHeight: 1.75,
                     color: "rgba(247,245,240,0.85)",
                     fontWeight: 400,
@@ -413,10 +413,10 @@ function CoursesSection({ locale, dict }: SectionProps) {
                   >
                     <div
                       style={{
-                        fontSize: "11px",
+                        fontSize: "12.5px",
                         letterSpacing: "0.1em",
                         textTransform: "uppercase",
-                        color: "rgba(247,245,240,0.3)",
+                        color: "rgba(247,245,240,0.55)",
                         marginBottom: "12px",
                       }}
                     >
@@ -426,8 +426,8 @@ function CoursesSection({ locale, dict }: SectionProps) {
                       <div
                         key={skill}
                         style={{
-                          fontSize: "13px",
-                          color: "rgba(247,245,240,0.6)",
+                          fontSize: "14.5px",
+                          color: "rgba(247,245,240,0.8)",
                           marginBottom: "6px",
                           display: "flex",
                           alignItems: "center",
@@ -460,7 +460,7 @@ function CoursesSection({ locale, dict }: SectionProps) {
                   <div
                     style={{
                       display: "inline-block",
-                      fontSize: "10px",
+                      fontSize: "12px",
                       letterSpacing: "0.1em",
                       textTransform: "uppercase",
                       padding: "5px 14px",
@@ -474,8 +474,8 @@ function CoursesSection({ locale, dict }: SectionProps) {
                   </div>
                   <span
                     style={{
-                      fontSize: "11px",
-                      color: "rgba(247,245,240,0.3)",
+                      fontSize: "12.5px",
+                      color: "rgba(247,245,240,0.6)",
                       letterSpacing: "0.06em",
                     }}
                   >
@@ -498,7 +498,7 @@ function CoursesSection({ locale, dict }: SectionProps) {
                 backgroundColor: "var(--theme-accent)",
                 color: "var(--theme-ivory)",
                 padding: "16px 52px",
-                fontSize: "12px",
+                fontSize: "13.5px",
                 fontWeight: 600,
                 letterSpacing: "0.1em",
                 textTransform: "uppercase",
@@ -591,7 +591,7 @@ function PathwaySection({ locale, dict }: SectionProps) {
               <h3
                 className="font-serif"
                 style={{
-                  fontSize: "19px",
+                  fontSize: "21px",
                   fontWeight: 600,
                   color: "#232323",
                   marginBottom: "10px",
@@ -601,7 +601,7 @@ function PathwaySection({ locale, dict }: SectionProps) {
               </h3>
               <p
                 style={{
-                  fontSize: "13px",
+                  fontSize: "14.5px",
                   lineHeight: 1.75,
                   color: "#333333",
                   fontWeight: 400,
@@ -677,7 +677,7 @@ function ExperienceSection({ locale, dict }: SectionProps) {
           </h2>
           <p
             style={{
-              fontSize: "16px",
+              fontSize: "17.5px",
               lineHeight: 1.85,
               color: "rgba(248,247,244,0.90)",
               fontWeight: 400,
@@ -688,7 +688,7 @@ function ExperienceSection({ locale, dict }: SectionProps) {
           </p>
           <p
             style={{
-              fontSize: "15px",
+              fontSize: "16.5px",
               lineHeight: 1.85,
               color: "rgba(248,247,244,0.82)",
               fontWeight: 400,
@@ -704,7 +704,7 @@ function ExperienceSection({ locale, dict }: SectionProps) {
               backgroundColor: "var(--theme-accent)",
               color: "#F8F7F4",
               padding: "15px 40px",
-              fontSize: "12px",
+              fontSize: "13.5px",
               fontWeight: 600,
               letterSpacing: "0.1em",
               textTransform: "uppercase",
@@ -796,7 +796,7 @@ function JlptFaqSection({ locale, dict }: SectionProps) {
                     >
                       <span
                         style={{
-                          fontSize: "17px",
+                          fontSize: "19px",
                           color: isOpen ? "var(--theme-accent)" : "#232323",
                           fontFamily: "var(--font-dm-sans)",
                           fontWeight: 500,
@@ -833,7 +833,7 @@ function JlptFaqSection({ locale, dict }: SectionProps) {
                   >
                     <p
                       style={{
-                        fontSize: "16px",
+                        fontSize: "17px",
                         color: "#333333",
                         lineHeight: 1.75,
                         fontWeight: 400,
@@ -895,7 +895,7 @@ function JlptCta({ locale, dict }: SectionProps) {
         <p
           className="fade-up"
           style={{
-            fontSize: "17px",
+            fontSize: "18.5px",
             lineHeight: 1.75,
             maxWidth: "480px",
             margin: "0 auto 48px",
@@ -917,7 +917,7 @@ function JlptCta({ locale, dict }: SectionProps) {
               backgroundColor: "var(--theme-accent)",
               color: "#F8F7F4",
               padding: "16px 48px",
-              fontSize: "12px",
+              fontSize: "13.5px",
               fontWeight: 600,
               letterSpacing: "0.1em",
               textTransform: "uppercase",
@@ -933,7 +933,7 @@ function JlptCta({ locale, dict }: SectionProps) {
               border: "1px solid rgba(35,35,35,0.25)",
               color: "#232323",
               padding: "16px 48px",
-              fontSize: "12px",
+              fontSize: "13.5px",
               fontWeight: 500,
               letterSpacing: "0.1em",
               textTransform: "uppercase",

@@ -64,7 +64,7 @@ export default function PageHeader({
         </h1>
 
         {subtitle && (
-          <p className="mt-7 max-w-xl text-sm font-normal leading-relaxed text-[rgba(248,247,244,0.92)] md:text-[15px] md:font-medium">
+          <p className="mt-7 max-w-xl text-base font-normal leading-relaxed text-[rgba(248,247,244,0.92)] md:text-lg md:font-medium">
             {subtitle}
           </p>
         )}

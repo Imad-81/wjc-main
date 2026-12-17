@@ -114,7 +114,7 @@ export default function HonoursSection({ locale }: { locale: Locale }) {
             <p
               className="fade-up"
               style={{
-                fontSize: "16px",
+                fontSize: "17.5px",
                 fontWeight: 500,
                 lineHeight: 1.5,
                 color: "#4A4A4A",
@@ -142,7 +142,7 @@ export default function HonoursSection({ locale }: { locale: Locale }) {
             <p
               className="fade-up"
               style={{
-                fontSize: "17px",
+                fontSize: "18px",
                 lineHeight: 1.8,
                 color: "#333333",
                 maxWidth: "560px",
@@ -170,7 +170,7 @@ export default function HonoursSection({ locale }: { locale: Locale }) {
                 <span
                   style={{
                     display: "block",
-                    fontSize: "10px",
+                    fontSize: "12px",
                     letterSpacing: "0.18em",
                     textTransform: "uppercase",
                     color: "#666666",
@@ -182,7 +182,7 @@ export default function HonoursSection({ locale }: { locale: Locale }) {
                 </span>
                 <span
                   style={{
-                    fontSize: "14px",
+                    fontSize: "15.5px",
                     fontWeight: 500,
                     color: "#232323",
                   }}
@@ -196,7 +196,7 @@ export default function HonoursSection({ locale }: { locale: Locale }) {
                 <span
                   style={{
                     display: "block",
-                    fontSize: "10px",
+                    fontSize: "12px",
                     letterSpacing: "0.18em",
                     textTransform: "uppercase",
                     color: "#666666",
@@ -208,7 +208,7 @@ export default function HonoursSection({ locale }: { locale: Locale }) {
                 </span>
                 <span
                   style={{
-                    fontSize: "14px",
+                    fontSize: "15.5px",
                     fontWeight: 500,
                     color: "#232323",
                   }}
@@ -223,7 +223,7 @@ export default function HonoursSection({ locale }: { locale: Locale }) {
                 href={`${localizePath("/events", locale)}#next`}
                 className="inline-flex items-center gap-2"
                 style={{
-                  fontSize: "14px",
+                  fontSize: "15.5px",
                   fontWeight: 600,
                   letterSpacing: "0.05em",
                   color: "var(--theme-accent)",

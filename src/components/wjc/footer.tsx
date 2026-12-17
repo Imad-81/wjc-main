@@ -53,22 +53,22 @@ export default function Footer({
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  gap: "10px",
+                  gap: "12px",
                   marginBottom: "16px",
                 }}
               >
                 <Image
                   src="/wjc-logo.png"
                   alt="Woxsen Japan Centre logo"
-                  width={52}
-                  height={52}
+                  width={66}
+                  height={66}
                   style={{ objectFit: "contain", flexShrink: 0 }}
                 />
                 <div>
                   <p
                     className="font-serif"
                     style={{
-                      fontSize: "22px",
+                      fontSize: "26px",
                       color: "var(--theme-ivory)",
                       letterSpacing: "0.04em",
                       lineHeight: 1.1,
@@ -80,7 +80,7 @@ export default function Footer({
                   <p
                     className="font-jp"
                     style={{
-                      fontSize: "11px",
+                      fontSize: "13px",
                       color: "var(--theme-muted-text)",
                       letterSpacing: "0.10em",
                       fontWeight: 500,
@@ -95,7 +95,7 @@ export default function Footer({
 
               <p
                 style={{
-                  fontSize: "14px",
+                  fontSize: "15.5px",
                   color: "var(--theme-muted-text)",
                   lineHeight: 1.75,
                   fontWeight: 400,
@@ -123,7 +123,7 @@ export default function Footer({
               <a
                 href={`mailto:${dict.common.email}`}
                 style={{
-                  fontSize: "13px",
+                  fontSize: "14.5px",
                   color: "var(--theme-muted-text)",
                   transition: "color 0.3s ease",
                   display: "block",
@@ -141,7 +141,7 @@ export default function Footer({
               </a>
               <p
                 style={{
-                  fontSize: "12px",
+                  fontSize: "13.5px",
                   color: "var(--theme-muted-text)",
                   lineHeight: 1.6,
                   transition: "color 0.7s ease",
@@ -169,7 +169,7 @@ export default function Footer({
                   key={link.href}
                   href={link.href}
                   style={{
-                    fontSize: "14px",
+                    fontSize: "15.5px",
                     color: "rgba(248,247,244,0.85)",
                     fontWeight: 500,
                     textDecoration: "none",
@@ -223,15 +223,15 @@ export default function Footer({
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{
-                    width: "110px",
-                    height: "52px",
+                    width: "136px",
+                    height: "64px",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
                     backgroundColor: "#FFFFFF",
                     border: "1px solid rgba(255,255,255,0.12)",
                     borderRadius: "4px",
-                    padding: "8px 12px",
+                    padding: "8px 14px",
                     transition: "transform 0.25s ease, border-color 0.25s ease",
                     overflow: "hidden",
                   }}
@@ -266,7 +266,7 @@ export default function Footer({
         <div className="flex flex-col items-center justify-between gap-4 pt-8 sm:flex-row">
           <p
             style={{
-              fontSize: "12px",
+              fontSize: "13.5px",
               color: "var(--theme-muted-text)",
               fontWeight: 400,
               transition: "color 0.7s ease",
@@ -283,7 +283,7 @@ export default function Footer({
                 key={l.label}
                 href={l.href}
                 style={{
-                  fontSize: "12px",
+                  fontSize: "13.5px",
                   color: "var(--theme-muted-text)",
                   fontWeight: 500,
                   textDecoration: "none",
@@ -302,7 +302,7 @@ export default function Footer({
             <span
               className="font-jp"
               style={{
-                fontSize: "12px",
+                fontSize: "13.5px",
                 color: "var(--theme-accent)",
                 fontWeight: 600,
                 transition: "color 0.7s ease",

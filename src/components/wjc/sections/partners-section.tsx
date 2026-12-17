@@ -57,9 +57,9 @@ export default function PartnersSection({
           <p
             className="fade-up"
             style={{
-              fontSize: "15px",
+              fontSize: "16.5px",
               lineHeight: 1.7,
-              maxWidth: "360px",
+              maxWidth: "380px",
               fontWeight: 400,
               color: "#2E2E2E",
               opacity: 0,
@@ -97,8 +97,8 @@ export default function PartnersSection({
             >
               <div
                 style={{
-                  width: "120px",
-                  height: "64px",
+                  width: "152px",
+                  height: "80px",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -106,7 +106,7 @@ export default function PartnersSection({
                   backgroundColor: "#FFFFFF",
                   border: "1px solid rgba(35,35,35,0.10)",
                   borderRadius: "4px",
-                  padding: "10px 14px",
+                  padding: "10px 16px",
                   overflow: "hidden",
                 }}
                 aria-hidden="true"
@@ -127,7 +127,7 @@ export default function PartnersSection({
               <h3
                 className="font-serif"
                 style={{
-                  fontSize: "22px",
+                  fontSize: "25px",
                   fontWeight: 600,
                   lineHeight: 1.2,
                   marginBottom: "6px",
@@ -139,7 +139,7 @@ export default function PartnersSection({
               </h3>
               <p
                 style={{
-                  fontSize: "13px",
+                  fontSize: "14px",
                   color: "#383838",
                   letterSpacing: "0.08em",
                   marginBottom: "20px",
@@ -160,7 +160,7 @@ export default function PartnersSection({
 
               <p
                 style={{
-                  fontSize: "14px",
+                  fontSize: "15.5px",
                   color: "#333333",
                   lineHeight: 1.75,
                   marginBottom: "20px",
@@ -186,7 +186,7 @@ export default function PartnersSection({
                       display: "flex",
                       alignItems: "flex-start",
                       gap: "8px",
-                      fontSize: "13px",
+                      fontSize: "14.5px",
                       color: "#232323",
                       fontWeight: 400,
                       lineHeight: 1.5,
@@ -216,7 +216,7 @@ export default function PartnersSection({
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{
-                      fontSize: "12px",
+                      fontSize: "13.5px",
                       fontWeight: 600,
                       letterSpacing: "0.08em",
                       textTransform: "uppercase",

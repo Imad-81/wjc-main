@@ -18,7 +18,7 @@ export default function GalleryHero({
     <section
       ref={ref}
       className="relative overflow-hidden"
-      style={{ minHeight: "65vh", paddingTop: "72px" }}
+      style={{ minHeight: "65vh", paddingTop: "84px" }}
       aria-label={dict.gallery.metaTitle}
     >
       <div className="absolute inset-0 z-0">
@@ -83,7 +83,7 @@ export default function GalleryHero({
         <p
           className="fade-up"
           style={{
-            fontSize: "17px",
+            fontSize: "18.5px",
             color: "rgba(247,245,240,0.90)",
             lineHeight: 1.75,
             maxWidth: "480px",

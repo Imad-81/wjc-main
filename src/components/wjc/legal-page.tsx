@@ -31,7 +31,7 @@ export default function LegalPage({
 
       <section className="relative bg-[var(--section-paper)] py-24 md:py-32">
         <div className="mx-auto max-w-3xl px-6 md:px-10">
-          <p className="font-mono text-[11px] tracking-[0.2em] text-[var(--warm-text-muted)]">
+          <p className="font-mono text-xs tracking-[0.18em] text-[var(--warm-text-muted)]">
             {dict.legal.lastUpdated}: {LEGAL_LAST_UPDATED[locale]}
           </p>
 
@@ -49,7 +49,7 @@ export default function LegalPage({
                 {section.body?.[locale].map((paragraph) => (
                   <p
                     key={paragraph.slice(0, 40)}
-                    className="mt-5 text-sm leading-[1.9] text-[rgba(35,35,35,0.82)]"
+                    className="mt-5 text-base leading-[1.9] text-[rgba(35,35,35,0.82)]"
                   >
                     {paragraph}
                   </p>
@@ -60,11 +60,11 @@ export default function LegalPage({
                     {section.list[locale].map((item) => (
                       <li
                         key={item}
-                        className="flex gap-3 text-sm leading-relaxed text-[rgba(35,35,35,0.82)]"
+                        className="flex gap-3 text-base leading-relaxed text-[rgba(35,35,35,0.82)]"
                       >
                         <span
                           aria-hidden="true"
-                          className="mt-2 size-1 shrink-0 bg-[var(--theme-accent)]"
+                          className="mt-2.5 size-1.5 shrink-0 bg-[var(--theme-accent)]"
                         />
                         {item}
                       </li>
@@ -78,7 +78,7 @@ export default function LegalPage({
               <h2 className="font-serif text-3xl text-[var(--warm-text)]">
                 {dict.footer.contact}
               </h2>
-              <p className="mt-5 text-sm leading-relaxed text-[rgba(35,35,35,0.82)]">
+              <p className="mt-5 text-base leading-relaxed text-[rgba(35,35,35,0.82)]">
                 <a
                   href={`mailto:${dict.common.email}`}
                   className="text-[var(--theme-accent)] underline-offset-4 hover:underline"

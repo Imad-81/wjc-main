@@ -148,7 +148,7 @@ export default function GalleryGrid({
                 >
                   <div
                     style={{
-                      fontSize: "11px",
+                      fontSize: "12.5px",
                       letterSpacing: "0.12em",
                       textTransform: "uppercase",
                       color: "var(--theme-accent)",
@@ -160,7 +160,7 @@ export default function GalleryGrid({
                   </div>
                   <div
                     style={{
-                      fontSize: "14px",
+                      fontSize: "16px",
                       fontWeight: 500,
                       color: "#F7F5F0",
                       lineHeight: 1.3,
@@ -282,7 +282,7 @@ export default function GalleryGrid({
           >
             <div
               style={{
-                fontSize: "14px",
+                fontSize: "16px",
                 color: "#F7F5F0",
                 marginBottom: "4px",
               }}
@@ -291,7 +291,7 @@ export default function GalleryGrid({
             </div>
             <div
               className="font-mono"
-              style={{ fontSize: "12px", color: "rgba(247,245,240,0.78)", fontWeight: 500 }}
+              style={{ fontSize: "13.5px", color: "rgba(247,245,240,0.78)", fontWeight: 500 }}
             >
               {lightbox !== null ? lightbox + 1 : 0} / {filtered.length}
             </div>

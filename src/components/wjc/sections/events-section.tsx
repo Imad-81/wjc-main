@@ -85,7 +85,7 @@ export default function EventsSection({
               href={localizePath("/events", locale)}
               className="inline-flex items-center gap-2"
               style={{
-                fontSize: "13px",
+                fontSize: "14.5px",
                 color: "var(--theme-gold)",
                 fontWeight: 500,
                 letterSpacing: "0.06em",
@@ -140,7 +140,7 @@ export default function EventsSection({
                   <div>
                     <p
                       style={{
-                        fontSize: "11px",
+                        fontSize: "13px",
                         letterSpacing: "0.2em",
                         color: "rgba(247,245,240,0.80)",
                         fontWeight: 600,
@@ -166,7 +166,7 @@ export default function EventsSection({
                   <span
                     className="wjc-tag"
                     style={{
-                      fontSize: "11px",
+                      fontSize: "12.5px",
                       letterSpacing: "0.12em",
                       fontWeight: 600,
                       padding: "5px 10px",
@@ -191,8 +191,8 @@ export default function EventsSection({
                 <h3
                   className="font-serif"
                   style={{
-                    fontSize: "22px",
-                    fontWeight: 500,
+                    fontSize: "25px",
+                    fontWeight: 600,
                     color: "var(--theme-ivory)",
                     lineHeight: 1.3,
                     marginBottom: "14px",
@@ -204,7 +204,7 @@ export default function EventsSection({
 
                 <p
                   style={{
-                    fontSize: "14px",
+                    fontSize: "15.5px",
                     color: "rgba(247,245,240,0.82)",
                     lineHeight: 1.7,
                     marginBottom: "28px",
@@ -226,7 +226,7 @@ export default function EventsSection({
                 <Link
                   href={localizePath(`/events/${event.slug}`, locale)}
                   style={{
-                    fontSize: "12px",
+                    fontSize: "13.5px",
                     color: "var(--theme-gold)",
                     letterSpacing: "0.08em",
                     fontWeight: 600,

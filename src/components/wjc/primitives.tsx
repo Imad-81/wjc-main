@@ -56,7 +56,7 @@ export function AccentRule({ className }: { className?: string }) {
 }
 
 const BUTTON_BASE =
-  "inline-flex items-center justify-center gap-2 px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.16em]"
+  "inline-flex items-center justify-center gap-2 px-8 py-3.5 text-sm font-semibold uppercase tracking-[0.14em]"
 
 type ButtonVariant = "accent" | "outline"
 

@@ -61,7 +61,7 @@ export default function Navigation({
       <header
         className="fixed left-0 right-0 top-0 z-50"
         style={{
-          height: "70px",
+          height: "82px",
           backgroundColor: scrolled ? "rgba(35,35,35,0.96)" : "transparent",
           backdropFilter: scrolled ? "blur(22px)" : "none",
           WebkitBackdropFilter: scrolled ? "blur(22px)" : "none",
@@ -90,7 +90,7 @@ export default function Navigation({
             style={{
               display: "flex",
               alignItems: "center",
-              gap: "6px",
+              gap: "10px",
               textDecoration: "none",
               flexShrink: 0,
             }}
@@ -99,8 +99,8 @@ export default function Navigation({
             <Image
               src="/wjc-logo.png"
               alt="Woxsen Japan Centre logo"
-              width={44}
-              height={44}
+              width={56}
+              height={56}
               style={{
                 objectFit: "contain",
                 flexShrink: 0,
@@ -111,7 +111,7 @@ export default function Navigation({
               <span
                 style={{
                   fontFamily: "var(--font-dm-sans)",
-                  fontSize: "12px",
+                  fontSize: "14px",
                   fontWeight: 700,
                   letterSpacing: "0.14em",
                   color: "#FFFFFF",
@@ -124,7 +124,7 @@ export default function Navigation({
               <span
                 style={{
                   fontFamily: "var(--font-dm-sans)",
-                  fontSize: "11px",
+                  fontSize: "12.5px",
                   fontWeight: 600,
                   letterSpacing: "0.12em",
                   color: "rgba(255,255,255,0.75)",
@@ -154,12 +154,12 @@ export default function Navigation({
                   aria-current={active ? "page" : undefined}
                   style={
                     {
-                      fontSize: "13px",
+                      fontSize: "15px",
                       fontWeight: active ? 600 : 500,
                       letterSpacing: "0.03em",
                       color: active ? "#FFFFFF" : "rgba(255,255,255,0.80)",
                       textDecoration: "none",
-                      padding: "6px 14px",
+                      padding: "6px 15px",
                       fontFamily: "var(--font-dm-sans)",
                       position: "relative",
                       transition: "color 0.22s ease",
@@ -206,10 +206,10 @@ export default function Navigation({
               <Image
                 src="/images/logos/woxsen-university-white.png"
                 alt="Woxsen University"
-                width={100}
-                height={46}
+                width={130}
+                height={58}
                 style={{
-                  height: "46px",
+                  height: "58px",
                   width: "auto",
                   objectFit: "contain",
                 }}
@@ -263,7 +263,7 @@ export default function Navigation({
             backgroundColor: "rgba(4,3,2,0.97)",
             backdropFilter: "blur(24px)",
             WebkitBackdropFilter: "blur(24px)",
-            paddingTop: "70px",
+            paddingTop: "82px",
           }}
           role="dialog"
           aria-label={dict.nav.primary}
@@ -338,7 +338,7 @@ export default function Navigation({
               className="shoji-enter"
               style={{
                 marginTop: "24px",
-                fontSize: "14px",
+                fontSize: "16px",
                 letterSpacing: "0.1em",
                 color: accent,
                 textDecoration: "none",
@@ -352,7 +352,7 @@ export default function Navigation({
           <div className="mt-auto px-8 pb-12">
             <p
               style={{
-                fontSize: "12px",
+                fontSize: "13.5px",
                 color: "rgba(255,255,255,0.70)",
                 letterSpacing: "0.15em",
                 textTransform: "uppercase",

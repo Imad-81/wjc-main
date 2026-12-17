@@ -23,7 +23,7 @@ function HeroTeam({ locale, dict }: SectionProps) {
     <section
       ref={ref}
       className="relative overflow-hidden"
-      style={{ minHeight: "70vh", paddingTop: "72px" }}
+      style={{ minHeight: "70vh", paddingTop: "84px" }}
       aria-label={dict.team.metaTitle}
     >
       <div className="absolute inset-0 z-0">
@@ -88,7 +88,7 @@ function HeroTeam({ locale, dict }: SectionProps) {
         <p
           className="fade-up"
           style={{
-            fontSize: "17px",
+            fontSize: "18.5px",
             color: "rgba(247,245,240,0.90)",
             lineHeight: 1.75,
             maxWidth: "480px",
@@ -192,7 +192,7 @@ function FacultySection({ locale, dict, facultyList }: SectionProps) {
                 >
                   <div
                     style={{
-                      fontSize: "10px",
+                      fontSize: "12px",
                       letterSpacing: "0.12em",
                       textTransform: "uppercase",
                       color: "var(--theme-accent)",
@@ -203,7 +203,7 @@ function FacultySection({ locale, dict, facultyList }: SectionProps) {
                   </div>
                   <div
                     style={{
-                      fontSize: "17px",
+                      fontSize: "19px",
                       fontWeight: 600,
                       color: "#F7F5F0",
                       marginBottom: "2px",
@@ -213,8 +213,8 @@ function FacultySection({ locale, dict, facultyList }: SectionProps) {
                   </div>
                   <div
                     style={{
-                      fontSize: "12px",
-                      color: "rgba(247,245,240,0.45)",
+                      fontSize: "14px",
+                      color: "rgba(247,245,240,0.65)",
                       marginBottom: isHovered && person.bio ? "16px" : "0",
                       transition: "margin 0.3s ease",
                     }}
@@ -233,9 +233,9 @@ function FacultySection({ locale, dict, facultyList }: SectionProps) {
                     >
                       <p
                         style={{
-                          fontSize: "13px",
+                          fontSize: "14.5px",
                           lineHeight: 1.7,
-                          color: "rgba(247,245,240,0.6)",
+                          color: "rgba(247,245,240,0.75)",
                         }}
                       >
                         {person.bio[locale]}
@@ -311,7 +311,7 @@ function StudentLeadersSection({
             <p
               className="fade-up"
               style={{
-                fontSize: "16px",
+                fontSize: "17.5px",
                 lineHeight: 1.85,
                 fontWeight: 400,
                 color: "#333333",
@@ -389,7 +389,7 @@ function StudentLeadersSection({
               <div style={{ padding: "20px" }}>
                 <div
                   style={{
-                    fontSize: "11px",
+                    fontSize: "12.5px",
                     letterSpacing: "0.12em",
                     textTransform: "uppercase",
                     color: "var(--theme-accent)",
@@ -401,7 +401,7 @@ function StudentLeadersSection({
                 </div>
                 <div
                   style={{
-                    fontSize: "15px",
+                    fontSize: "17px",
                     fontWeight: 600,
                     color: "#232323",
                     marginBottom: "2px",
@@ -409,7 +409,7 @@ function StudentLeadersSection({
                 >
                   {student.name}
                 </div>
-                <div style={{ fontSize: "12px", color: "#5B5B5B" }}>
+                <div style={{ fontSize: "13.5px", color: "#5B5B5B" }}>
                   {student.role[locale]}
                 </div>
               </div>
@@ -464,7 +464,7 @@ function TeamCta({ locale, dict }: SectionProps) {
         <p
           className="fade-up"
           style={{
-            fontSize: "17px",
+            fontSize: "18.5px",
             lineHeight: 1.75,
             maxWidth: "480px",
             margin: "0 auto 48px",
@@ -486,7 +486,7 @@ function TeamCta({ locale, dict }: SectionProps) {
               backgroundColor: "var(--theme-accent)",
               color: "#F8F7F4",
               padding: "16px 48px",
-              fontSize: "12px",
+              fontSize: "13.5px",
               fontWeight: 600,
               letterSpacing: "0.1em",
               textTransform: "uppercase",
@@ -502,7 +502,7 @@ function TeamCta({ locale, dict }: SectionProps) {
               border: "1px solid rgba(35,35,35,0.25)",
               color: "#232323",
               padding: "16px 48px",
-              fontSize: "12px",
+              fontSize: "13.5px",
               fontWeight: 500,
               letterSpacing: "0.1em",
               textTransform: "uppercase",

@@ -11,7 +11,7 @@ const FIELD_STYLE = {
   backgroundColor: "transparent",
   border: "1px solid rgba(255,255,255,0.1)",
   padding: "0 16px",
-  fontSize: "16px",
+  fontSize: "17px",
   color: "#F7F5F0",
   fontFamily: "var(--font-dm-sans)",
   outline: "none",
@@ -19,7 +19,7 @@ const FIELD_STYLE = {
 
 const LABEL_STYLE = {
   display: "block",
-  fontSize: "12px",
+  fontSize: "13.5px",
   letterSpacing: "0.1em",
   color: "rgba(247,245,240,0.85)",
   fontFamily: "var(--font-dm-sans)",
@@ -130,7 +130,7 @@ export default function InterestForm({
           </h3>
           <p
             style={{
-              fontSize: "16px",
+              fontSize: "17.5px",
               color: "rgba(247,245,240,0.88)",
               lineHeight: 1.7,
               fontWeight: 400,
@@ -147,7 +147,7 @@ export default function InterestForm({
             style={{
               backgroundColor: "var(--theme-accent)",
               color: "var(--theme-ivory)",
-              fontSize: "13px",
+              fontSize: "14px",
               letterSpacing: "0.1em",
               fontWeight: 600,
               padding: "16px 40px",
@@ -169,7 +169,7 @@ export default function InterestForm({
       <h3
         className="font-serif"
         style={{
-          fontSize: "24px",
+          fontSize: "26px",
           fontWeight: 600,
           color: "#F7F5F0",
           marginBottom: "8px",
@@ -179,8 +179,8 @@ export default function InterestForm({
       </h3>
       <p
         style={{
-          fontSize: "14px",
-          color: "rgba(247,245,240,0.78)",
+          fontSize: "15.5px",
+          color: "rgba(247,245,240,0.82)",
           marginBottom: "40px",
           fontFamily: "var(--font-dm-sans)",
           fontWeight: 400,
@@ -198,7 +198,7 @@ export default function InterestForm({
               border: "1px solid rgba(244,63,94,0.4)",
               backgroundColor: "rgba(136,19,55,0.25)",
               color: "#fecdd3",
-              fontSize: "13px",
+              fontSize: "14.5px",
             }}
           >
             {errorMessage}
@@ -289,7 +289,7 @@ export default function InterestForm({
           style={{
             backgroundColor: "var(--theme-accent)",
             color: "var(--theme-ivory)",
-            fontSize: "13px",
+            fontSize: "14px",
             letterSpacing: "0.1em",
             fontWeight: 600,
             padding: "16px 40px",

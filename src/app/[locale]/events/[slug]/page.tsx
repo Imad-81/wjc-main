@@ -113,7 +113,7 @@ export default async function EventDetailPage({
         <div className="max-w-content relative mx-auto w-full px-6 pb-20 pt-36 md:px-10">
           <Link
             href={localizePath("/events", locale)}
-            className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-[var(--theme-muted-text)] transition-colors hover:text-[var(--theme-accent)]"
+            className="inline-flex items-center gap-2 text-[13px] uppercase tracking-[0.16em] text-[var(--theme-muted-text)] transition-colors hover:text-[var(--theme-accent)]"
           >
             <ArrowLeft aria-hidden="true" className="size-3.5" />
             {dict.events.detail.backToEvents}
@@ -133,10 +133,10 @@ export default async function EventDetailPage({
                   className="size-4 shrink-0 text-[var(--theme-accent)]"
                 />
                 <div>
-                  <dt className="text-[9px] uppercase tracking-[0.22em] text-[var(--theme-muted-text)]">
+                  <dt className="text-[11px] uppercase tracking-[0.22em] text-[var(--theme-muted-text)]">
                     {item.label}
                   </dt>
-                  <dd className="text-[13px] text-[var(--theme-ivory)]">
+                  <dd className="text-[15px] text-[var(--theme-ivory)]">
                     {item.value}
                   </dd>
                 </div>
@@ -170,7 +170,7 @@ export default async function EventDetailPage({
                 .map((paragraph, i) => (
                   <p
                     key={i}
-                    className="whitespace-pre-line text-sm leading-[1.95] text-[var(--theme-muted-text)] md:text-[15px]"
+                    className="whitespace-pre-line text-base leading-[1.9] text-[var(--theme-muted-text)] md:text-[17px]"
                   >
                     {paragraph}
                   </p>
@@ -179,10 +179,10 @@ export default async function EventDetailPage({
 
             {event.registrationOpen && (
               <div className="mt-12 rounded-lg border border-[var(--theme-accent)]/30 bg-[#1e1b17]/80 p-6 md:p-8 backdrop-blur-sm">
-                <h3 className="font-serif text-xl text-[var(--theme-ivory)]">
+                <h3 className="font-serif text-2xl text-[var(--theme-ivory)]">
                   {locale === "ja" ? "イベントへの参加をお待ちしております" : "Reserve Your Spot Today"}
                 </h3>
-                <p className="mt-2 text-sm text-[var(--theme-muted-text)] leading-relaxed">
+                <p className="mt-2 text-base text-[var(--theme-muted-text)] leading-relaxed">
                   {locale === "ja"
                     ? "事前登録を受け付けております。定員になり次第締め切らせていただく場合がございます。"
                     : "Registration is currently open for this event. Reserve your place now to secure attendance."}

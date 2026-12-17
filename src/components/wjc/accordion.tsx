@@ -45,7 +45,7 @@ export default function Accordion({
                 onClick={() => setOpenIndex(isOpen ? null : index)}
                 className="flex w-full items-center justify-between gap-6 px-4 py-6 text-left"
               >
-                <span className="text-sm font-medium text-[var(--theme-text)] md:text-base">
+                <span className="text-base font-medium text-[var(--theme-text)] md:text-lg">
                   {item.question}
                 </span>
                 <Plus
@@ -65,7 +65,7 @@ export default function Accordion({
               hidden={!isOpen}
               className="px-4 pb-6"
             >
-              <p className="max-w-3xl text-sm leading-relaxed text-[var(--theme-muted-text)]">
+              <p className="max-w-3xl text-base leading-relaxed text-[var(--theme-muted-text)]">
                 {item.answer}
               </p>
             </div>

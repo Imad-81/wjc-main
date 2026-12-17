@@ -59,7 +59,7 @@ function StatItem({
       </p>
       <p
         style={{
-          fontSize: "13px",
+          fontSize: "14.5px",
           letterSpacing: "0.12em",
           color: "#383838",
           textTransform: "uppercase",

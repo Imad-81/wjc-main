@@ -27,7 +27,7 @@ function HeroJoinUs({ locale, dict }: SectionProps) {
     <section
       ref={ref}
       className="relative overflow-hidden"
-      style={{ minHeight: "80vh", paddingTop: "72px" }}
+      style={{ minHeight: "80vh", paddingTop: "84px" }}
       aria-label={dict.joinUs.metaTitle}
     >
       <div className="absolute inset-0 z-0">
@@ -65,7 +65,7 @@ function HeroJoinUs({ locale, dict }: SectionProps) {
                 display: "inline-block",
                 padding: "6px 16px",
                 border: "1px solid rgba(201,168,76,0.5)",
-                fontSize: "11px",
+                fontSize: "12.5px",
                 letterSpacing: "0.15em",
                 color: "#C9A84C",
                 fontFamily: "var(--font-dm-sans)",
@@ -99,7 +99,7 @@ function HeroJoinUs({ locale, dict }: SectionProps) {
           <p
             className="fade-up"
             style={{
-              fontSize: "18px",
+              fontSize: "19px",
               color: "rgba(247,245,240,0.90)",
               lineHeight: 1.75,
               maxWidth: "540px",
@@ -118,7 +118,7 @@ function HeroJoinUs({ locale, dict }: SectionProps) {
               style={{
                 backgroundColor: "var(--theme-accent)",
                 color: "var(--theme-ivory)",
-                fontSize: "13px",
+                fontSize: "14px",
                 letterSpacing: "0.1em",
                 fontWeight: 600,
                 padding: "16px 40px",
@@ -138,7 +138,7 @@ function HeroJoinUs({ locale, dict }: SectionProps) {
                 display: "inline-flex",
                 alignItems: "center",
                 gap: "8px",
-                fontSize: "13px",
+                fontSize: "14px",
                 letterSpacing: "0.08em",
                 fontWeight: 500,
                 padding: "16px 32px",
@@ -201,7 +201,7 @@ function BenefitsSection({ locale, dict }: SectionProps) {
           <div className="fade-up lg:col-span-7" style={{ opacity: 0 }}>
             <p
               style={{
-                fontSize: "17px",
+                fontSize: "18px",
                 color: "#333333",
                 lineHeight: 1.8,
                 fontWeight: 400,
@@ -249,7 +249,7 @@ function BenefitsSection({ locale, dict }: SectionProps) {
               <h3
                 className="font-serif"
                 style={{
-                  fontSize: "22px",
+                  fontSize: "24px",
                   fontWeight: 600,
                   lineHeight: 1.25,
                   marginBottom: "12px",
@@ -260,7 +260,7 @@ function BenefitsSection({ locale, dict }: SectionProps) {
               </h3>
               <p
                 style={{
-                  fontSize: "15px",
+                  fontSize: "16.5px",
                   color: "#333333",
                   lineHeight: 1.7,
                   fontWeight: 400,
@@ -322,7 +322,7 @@ function TiersSection({ locale, dict }: SectionProps) {
           </h2>
           <p
             style={{
-              fontSize: "17px",
+              fontSize: "18px",
               color: "rgba(247,245,240,0.85)",
               lineHeight: 1.75,
               maxWidth: "560px",
@@ -372,7 +372,7 @@ function TiersSection({ locale, dict }: SectionProps) {
                   display: "inline-block",
                   padding: "4px 12px",
                   border: `1px solid ${tier.color}`,
-                  fontSize: "11px",
+                  fontSize: "12.5px",
                   letterSpacing: "0.12em",
                   color: tier.color,
                   fontFamily: "var(--font-dm-sans)",
@@ -388,7 +388,7 @@ function TiersSection({ locale, dict }: SectionProps) {
               <h3
                 className="font-serif"
                 style={{
-                  fontSize: "24px",
+                  fontSize: "26px",
                   fontWeight: 600,
                   color: "#F7F5F0",
                   lineHeight: 1.2,
@@ -399,7 +399,7 @@ function TiersSection({ locale, dict }: SectionProps) {
               </h3>
               <p
                 style={{
-                  fontSize: "13px",
+                  fontSize: "14.5px",
                   color: "rgba(247,245,240,0.85)",
                   marginBottom: "20px",
                   fontFamily: "var(--font-dm-sans)",
@@ -412,7 +412,7 @@ function TiersSection({ locale, dict }: SectionProps) {
 
               <p
                 style={{
-                  fontSize: "14px",
+                  fontSize: "15.5px",
                   color: "rgba(247,245,240,0.85)",
                   lineHeight: 1.7,
                   marginBottom: "28px",
@@ -448,7 +448,7 @@ function TiersSection({ locale, dict }: SectionProps) {
                     />
                     <p
                       style={{
-                        fontSize: "13px",
+                        fontSize: "14.5px",
                         color: "rgba(247,245,240,0.80)",
                         lineHeight: 1.5,
                         fontFamily: "var(--font-dm-sans)",
@@ -465,7 +465,7 @@ function TiersSection({ locale, dict }: SectionProps) {
                 style={{
                   padding: "10px 16px",
                   border: "1px solid rgba(255,255,255,0.06)",
-                  fontSize: "12px",
+                  fontSize: "13.5px",
                   color: "rgba(247,245,240,0.70)",
                   fontFamily: "var(--font-dm-sans)",
                   fontWeight: 500,
@@ -476,7 +476,7 @@ function TiersSection({ locale, dict }: SectionProps) {
                   style={{
                     color: "rgba(247,245,240,0.60)",
                     letterSpacing: "0.08em",
-                    fontSize: "11px",
+                    fontSize: "12px",
                     fontWeight: 600,
                     display: "block",
                     marginBottom: "4px",
@@ -568,7 +568,7 @@ function MemberStoriesSection({ locale, dict }: SectionProps) {
               <p
                 className="font-serif"
                 style={{
-                  fontSize: "18px",
+                  fontSize: "19.5px",
                   color: "#232323",
                   lineHeight: 1.7,
                   fontStyle: "italic",
@@ -620,7 +620,7 @@ function MemberStoriesSection({ locale, dict }: SectionProps) {
                   <p
                     className="font-serif"
                     style={{
-                      fontSize: "16px",
+                      fontSize: "17.5px",
                       fontWeight: 600,
                       lineHeight: 1.2,
                       color: "#232323",
@@ -630,7 +630,7 @@ function MemberStoriesSection({ locale, dict }: SectionProps) {
                   </p>
                   <p
                     style={{
-                      fontSize: "13px",
+                      fontSize: "14.5px",
                       color: "#383838",
                       fontFamily: "var(--font-dm-sans)",
                       fontWeight: 500,
@@ -726,7 +726,7 @@ function ApplicationSection({ locale, dict }: SectionProps) {
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
-                        fontSize: "11px",
+                        fontSize: "12.5px",
                         fontFamily: "var(--font-dm-sans)",
                         fontWeight: 600,
                         letterSpacing: "0.05em",
@@ -752,7 +752,7 @@ function ApplicationSection({ locale, dict }: SectionProps) {
                     <h3
                       className="font-serif"
                       style={{
-                        fontSize: "20px",
+                        fontSize: "22px",
                         fontWeight: 600,
                         color: "#F7F5F0",
                         lineHeight: 1.2,
@@ -763,7 +763,7 @@ function ApplicationSection({ locale, dict }: SectionProps) {
                     </h3>
                     <p
                       style={{
-                        fontSize: "15px",
+                        fontSize: "16px",
                         color: "rgba(247,245,240,0.80)",
                         lineHeight: 1.65,
                         fontWeight: 400,
@@ -864,7 +864,7 @@ function JoinFaqSection({ locale, dict }: SectionProps) {
                     >
                       <span
                         style={{
-                          fontSize: "17px",
+                          fontSize: "19px",
                           color: isOpen ? "var(--theme-accent)" : "#232323",
                           fontFamily: "var(--font-dm-sans)",
                           fontWeight: 500,
@@ -902,7 +902,7 @@ function JoinFaqSection({ locale, dict }: SectionProps) {
                   >
                     <p
                       style={{
-                        fontSize: "16px",
+                        fontSize: "17px",
                         color: "#333333",
                         lineHeight: 1.75,
                         fontWeight: 400,

@@ -23,7 +23,7 @@ function HeroAbout({ locale, dict }: SectionProps) {
     <section
       ref={ref}
       className="relative overflow-hidden"
-      style={{ minHeight: "80vh", paddingTop: "72px" }}
+      style={{ minHeight: "80vh", paddingTop: "84px" }}
       aria-label={dict.about.metaTitle}
     >
       <div className="absolute inset-0 z-0">
@@ -88,7 +88,7 @@ function HeroAbout({ locale, dict }: SectionProps) {
         <p
           className="fade-up"
           style={{
-            fontSize: "18px",
+            fontSize: "19px",
             color: "rgba(247,245,240,0.90)",
             lineHeight: 1.75,
             maxWidth: "560px",
@@ -169,7 +169,7 @@ function AboutStory({ dict }: SectionProps) {
                 key={i}
                 className="fade-up"
                 style={{
-                  fontSize: i === 0 ? "18px" : "17px",
+                  fontSize: i === 0 ? "19px" : "18px",
                   lineHeight: 1.85,
                   marginBottom: i === 2 ? 0 : "28px",
                   fontWeight: 400,
@@ -252,7 +252,7 @@ function MissionVision({ dict }: SectionProps) {
               </h2>
               <p
                 style={{
-                  fontSize: "16px",
+                  fontSize: "17px",
                   lineHeight: 1.85,
                   color: "rgba(247,245,240,0.85)",
                   fontWeight: 400,
@@ -317,7 +317,7 @@ function CoreActivitiesSection({ locale, dict }: SectionProps) {
           <p
             className="fade-up"
             style={{
-              fontSize: "15px",
+              fontSize: "16.5px",
               lineHeight: 1.7,
               color: "#555555",
               maxWidth: "380px",
@@ -419,7 +419,7 @@ function CoreActivitiesSection({ locale, dict }: SectionProps) {
                   <span
                     style={{
                       fontFamily: "var(--font-dm-mono), monospace",
-                      fontSize: "12px",
+                      fontSize: "13.5px",
                       letterSpacing: "0.18em",
                       color: isHovered
                         ? "rgba(248,247,244,0.55)"
@@ -436,7 +436,7 @@ function CoreActivitiesSection({ locale, dict }: SectionProps) {
                 <h3
                   className="font-serif relative z-10"
                   style={{
-                    fontSize: "26px",
+                    fontSize: "27px",
                     fontWeight: 600,
                     color: isHovered ? "#F8F7F4" : "#232323",
                     marginBottom: "14px",
@@ -465,7 +465,7 @@ function CoreActivitiesSection({ locale, dict }: SectionProps) {
                 <p
                   className="relative z-10"
                   style={{
-                    fontSize: "15px",
+                    fontSize: "16.5px",
                     lineHeight: 1.75,
                     color: isHovered ? "rgba(248,247,244,0.85)" : "#444444",
                     fontWeight: 400,
@@ -560,7 +560,7 @@ function DirectorMessage({ locale, dict }: SectionProps) {
             <p
               className="fade-up"
               style={{
-                fontSize: "16px",
+                fontSize: "17.5px",
                 lineHeight: 1.85,
                 color: "rgba(247,245,240,0.85)",
                 fontWeight: 400,
@@ -580,7 +580,7 @@ function DirectorMessage({ locale, dict }: SectionProps) {
             >
               <div
                 style={{
-                  fontSize: "16px",
+                  fontSize: "17.5px",
                   fontWeight: 600,
                   color: "var(--theme-ivory)",
                 }}
@@ -589,7 +589,7 @@ function DirectorMessage({ locale, dict }: SectionProps) {
               </div>
               <div
                 style={{
-                  fontSize: "13px",
+                  fontSize: "14.5px",
                   color: "rgba(247,245,240,0.78)",
                   fontWeight: 500,
                   marginTop: "4px",
@@ -680,7 +680,7 @@ function LeadershipSection({ locale, dict }: SectionProps) {
                 >
                   <div
                     style={{
-                      fontSize: "17px",
+                      fontSize: "19px",
                       fontWeight: 600,
                       color: "#F8F7F4",
                       marginBottom: "4px",
@@ -690,8 +690,8 @@ function LeadershipSection({ locale, dict }: SectionProps) {
                   </div>
                   <div
                     style={{
-                      fontSize: "12px",
-                      color: "rgba(248,247,244,0.55)",
+                      fontSize: "14px",
+                      color: "rgba(248,247,244,0.75)",
                       letterSpacing: "0.04em",
                       marginBottom: isHovered ? "16px" : "0",
                       transition: "margin 0.3s ease",
@@ -712,9 +712,9 @@ function LeadershipSection({ locale, dict }: SectionProps) {
                     {person.bio && (
                       <p
                         style={{
-                          fontSize: "13px",
+                          fontSize: "14.5px",
                           lineHeight: 1.7,
-                          color: "rgba(248,247,244,0.65)",
+                          color: "rgba(248,247,244,0.8)",
                         }}
                       >
                         {person.bio[locale]}
@@ -736,7 +736,7 @@ function LeadershipSection({ locale, dict }: SectionProps) {
                 border: "1px solid rgba(35,35,35,0.25)",
                 color: "#232323",
                 padding: "14px 40px",
-                fontSize: "12px",
+                fontSize: "13.5px",
                 fontWeight: 600,
                 letterSpacing: "0.1em",
                 textTransform: "uppercase",
@@ -800,7 +800,7 @@ function OurPartnersSection({ locale, dict }: SectionProps) {
           <p
             className="fade-up"
             style={{
-              fontSize: "15px",
+              fontSize: "16.5px",
               lineHeight: 1.7,
               maxWidth: "360px",
               fontWeight: 400,
@@ -840,8 +840,8 @@ function OurPartnersSection({ locale, dict }: SectionProps) {
             >
               <div
                 style={{
-                  width: "120px",
-                  height: "64px",
+                  width: "152px",
+                  height: "80px",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -870,8 +870,8 @@ function OurPartnersSection({ locale, dict }: SectionProps) {
               <h3
                 className="font-serif"
                 style={{
-                  fontSize: "22px",
-                  fontWeight: 400,
+                  fontSize: "25px",
+                  fontWeight: 500,
                   lineHeight: 1.2,
                   marginBottom: "6px",
                   letterSpacing: "0.01em",
@@ -882,8 +882,8 @@ function OurPartnersSection({ locale, dict }: SectionProps) {
               </h3>
               <p
                 style={{
-                  fontSize: "12px",
-                  color: "rgba(35,35,35,0.55)",
+                  fontSize: "13.5px",
+                  color: "rgba(35,35,35,0.72)",
                   letterSpacing: "0.08em",
                   marginBottom: "20px",
                   fontWeight: 400,
@@ -903,7 +903,7 @@ function OurPartnersSection({ locale, dict }: SectionProps) {
 
               <p
                 style={{
-                  fontSize: "13.5px",
+                  fontSize: "15.5px",
                   color: "#333333",
                   lineHeight: 1.75,
                   marginBottom: "20px",
@@ -929,7 +929,7 @@ function OurPartnersSection({ locale, dict }: SectionProps) {
                       display: "flex",
                       alignItems: "flex-start",
                       gap: "8px",
-                      fontSize: "13px",
+                      fontSize: "14.5px",
                       color: "#232323",
                       fontWeight: 400,
                       lineHeight: 1.5,
@@ -958,7 +958,7 @@ function OurPartnersSection({ locale, dict }: SectionProps) {
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{
-                      fontSize: "12px",
+                      fontSize: "13.5px",
                       fontWeight: 600,
                       letterSpacing: "0.08em",
                       textTransform: "uppercase",

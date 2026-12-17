@@ -93,7 +93,7 @@ export default function TestimonialsSection({
                 <p
                   className="font-serif"
                   style={{
-                    fontSize: "18px",
+                    fontSize: "20.5px",
                     fontStyle: "italic",
                     fontWeight: 400,
                     lineHeight: 1.75,
@@ -116,7 +116,7 @@ export default function TestimonialsSection({
                 <footer>
                   <p
                     style={{
-                      fontSize: "15px",
+                      fontSize: "16.5px",
                       fontWeight: 600,
                       color: "#232323",
                       marginBottom: "4px",
@@ -126,7 +126,7 @@ export default function TestimonialsSection({
                   </p>
                   <p
                     style={{
-                      fontSize: "13px",
+                      fontSize: "14.5px",
                       color: "#383838",
                       letterSpacing: "0.06em",
                       fontWeight: 500,

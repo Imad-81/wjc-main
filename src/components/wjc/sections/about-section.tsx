@@ -69,7 +69,7 @@ export default function AboutSection({
             <p
               className="fade-up"
               style={{
-                fontSize: "17px",
+                fontSize: "18px",
                 lineHeight: 1.8,
                 maxWidth: "540px",
                 marginBottom: dict.home.about.body2 ? "20px" : "44px",
@@ -85,7 +85,7 @@ export default function AboutSection({
               <p
                 className="fade-up"
                 style={{
-                  fontSize: "17px",
+                  fontSize: "18px",
                   lineHeight: 1.8,
                   maxWidth: "540px",
                   marginBottom: "44px",
@@ -105,7 +105,7 @@ export default function AboutSection({
                 href={localizePath("/about", locale)}
                 className="inline-flex items-center gap-2"
                 style={{
-                  fontSize: "14px",
+                  fontSize: "15.5px",
                   fontWeight: 600,
                   letterSpacing: "0.05em",
                   color: "var(--theme-accent)",
@@ -148,7 +148,7 @@ export default function AboutSection({
                     <span
                       key={name}
                       style={{
-                        fontSize: "14px",
+                        fontSize: "15px",
                         letterSpacing: "0.03em",
                         color: "rgba(255,255,255,0.90)",
                         fontFamily: "var(--font-dm-sans)",

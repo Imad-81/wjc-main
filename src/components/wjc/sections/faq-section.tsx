@@ -62,7 +62,7 @@ export default function FaqSection({
             <p
               className="fade-up"
               style={{
-                fontSize: "15px",
+                fontSize: "16.5px",
                 lineHeight: 1.7,
                 fontWeight: 400,
                 color: "#383838",
@@ -75,7 +75,7 @@ export default function FaqSection({
               <a
                 href={`mailto:${dict.common.email}`}
                 style={{
-                  fontSize: "13px",
+                  fontSize: "14.5px",
                   color: "var(--theme-accent)",
                   letterSpacing: "0.06em",
                   fontWeight: 600,
@@ -122,7 +122,7 @@ export default function FaqSection({
                         <span
                           className="font-serif"
                           style={{
-                            fontSize: "18px",
+                            fontSize: "21px",
                             fontWeight: 600,
                             color: isOpen ? "var(--theme-accent)" : "#232323",
                             lineHeight: 1.3,
@@ -185,7 +185,7 @@ export default function FaqSection({
                     >
                       <p
                         style={{
-                          fontSize: "15px",
+                          fontSize: "16.5px",
                           color: "#333333",
                           lineHeight: 1.8,
                           paddingBottom: "24px",

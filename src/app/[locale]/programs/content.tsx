@@ -20,7 +20,7 @@ function HeroPrograms({ locale, dict }: SectionProps) {
     <section
       ref={ref}
       className="relative overflow-hidden"
-      style={{ minHeight: "70vh", paddingTop: "72px" }}
+      style={{ minHeight: "70vh", paddingTop: "84px" }}
       aria-label={dict.programs.metaTitle}
     >
       <div className="absolute inset-0 z-0">
@@ -80,7 +80,7 @@ function HeroPrograms({ locale, dict }: SectionProps) {
         <p
           className="fade-up"
           style={{
-            fontSize: "17px",
+            fontSize: "18.5px",
             color: "rgba(247,245,240,0.90)",
             lineHeight: 1.75,
             maxWidth: "500px",
@@ -174,7 +174,7 @@ function ProgramsList({ locale, dict }: SectionProps) {
                         position: "absolute",
                         top: "16px",
                         left: "16px",
-                        fontSize: "10px",
+                        fontSize: "12px",
                         letterSpacing: "0.14em",
                         textTransform: "uppercase",
                         padding: "5px 12px",
@@ -202,7 +202,7 @@ function ProgramsList({ locale, dict }: SectionProps) {
                   >
                     <span
                       style={{
-                        fontSize: "10px",
+                        fontSize: "12px",
                         letterSpacing: "0.14em",
                         textTransform: "uppercase",
                         color: accent,
@@ -215,7 +215,7 @@ function ProgramsList({ locale, dict }: SectionProps) {
                     </span>
                     <span
                       style={{
-                        fontSize: "11px",
+                        fontSize: "12.5px",
                         letterSpacing: "0.1em",
                         textTransform: "uppercase",
                         color: "#5B5B5B",
@@ -240,7 +240,7 @@ function ProgramsList({ locale, dict }: SectionProps) {
 
                   <p
                     style={{
-                      fontSize: "15px",
+                      fontSize: "16.5px",
                       lineHeight: 1.8,
                       fontWeight: 400,
                       color: "#333333",
@@ -272,7 +272,7 @@ function ProgramsList({ locale, dict }: SectionProps) {
                       <div key={fact.label}>
                         <div
                           style={{
-                            fontSize: "11px",
+                            fontSize: "12.5px",
                             letterSpacing: "0.12em",
                             textTransform: "uppercase",
                             color: "#4A4A4A",
@@ -284,7 +284,7 @@ function ProgramsList({ locale, dict }: SectionProps) {
                         </div>
                         <div
                           style={{
-                            fontSize: "13px",
+                            fontSize: "14.5px",
                             color: "#232323",
                             fontWeight: 500,
                             lineHeight: 1.6,
@@ -311,7 +311,7 @@ function ProgramsList({ locale, dict }: SectionProps) {
                       <div key={col.label}>
                         <div
                           style={{
-                            fontSize: "10px",
+                            fontSize: "12px",
                             letterSpacing: "0.12em",
                             textTransform: "uppercase",
                             color: accent,
@@ -327,7 +327,7 @@ function ProgramsList({ locale, dict }: SectionProps) {
                               display: "flex",
                               alignItems: "flex-start",
                               gap: "8px",
-                              fontSize: "13px",
+                              fontSize: "14.5px",
                               lineHeight: 1.7,
                               color: "#5B5B5B",
                               marginBottom: "5px",
@@ -362,7 +362,7 @@ function ProgramsList({ locale, dict }: SectionProps) {
                       backgroundColor: accent,
                       color: "#F8F7F4",
                       padding: "14px 32px",
-                      fontSize: "11px",
+                      fontSize: "13px",
                       fontWeight: 600,
                       letterSpacing: "0.1em",
                       textTransform: "uppercase",

@@ -25,7 +25,7 @@ function HeroEvents({ locale, dict }: SectionProps) {
     <section
       ref={ref}
       className="relative overflow-hidden"
-      style={{ minHeight: "70vh", paddingTop: "72px" }}
+      style={{ minHeight: "70vh", paddingTop: "84px" }}
       aria-label={dict.events.metaTitle}
     >
       <div className="absolute inset-0 z-0">
@@ -90,7 +90,7 @@ function HeroEvents({ locale, dict }: SectionProps) {
         <p
           className="fade-up"
           style={{
-            fontSize: "17px",
+            fontSize: "18.5px",
             color: "rgba(247,245,240,0.90)",
             lineHeight: 1.75,
             maxWidth: "500px",
@@ -234,7 +234,7 @@ function TabsSection({ locale, dict, events }: SectionProps) {
                 aria-pressed={isActive}
                 style={{
                   padding: "14px 28px",
-                  fontSize: "12px",
+                  fontSize: "14px",
                   fontWeight: 600,
                   letterSpacing: "0.07em",
                   textTransform: "uppercase",
@@ -262,7 +262,7 @@ function TabsSection({ locale, dict, events }: SectionProps) {
         >
           <p
             style={{
-              fontSize: "15px",
+              fontSize: "16.5px",
               color: "#333333",
               fontWeight: 400,
               lineHeight: 1.75,
@@ -307,7 +307,7 @@ function TabsSection({ locale, dict, events }: SectionProps) {
                 <div className="absolute bottom-0 left-0 right-0 p-8">
                   <span
                     style={{
-                      fontSize: "10px",
+                      fontSize: "12px",
                       letterSpacing: "0.15em",
                       textTransform: "uppercase",
                       color: "var(--theme-accent)",
@@ -320,7 +320,7 @@ function TabsSection({ locale, dict, events }: SectionProps) {
                   <h3
                     className="font-serif"
                     style={{
-                      fontSize: "28px",
+                      fontSize: "30px",
                       fontWeight: 600,
                       color: "#F8F7F4",
                       lineHeight: 1.2,
@@ -337,7 +337,7 @@ function TabsSection({ locale, dict, events }: SectionProps) {
               >
                 <div
                   style={{
-                    fontSize: "11px",
+                    fontSize: "12.5px",
                     letterSpacing: "0.15em",
                     textTransform: "uppercase",
                     color: "var(--theme-accent)",
@@ -350,7 +350,7 @@ function TabsSection({ locale, dict, events }: SectionProps) {
                 <h3
                   className="font-serif"
                   style={{
-                    fontSize: "28px",
+                    fontSize: "30px",
                     fontWeight: 600,
                     lineHeight: 1.2,
                     marginBottom: "20px",
@@ -361,7 +361,7 @@ function TabsSection({ locale, dict, events }: SectionProps) {
                 </h3>
                 <p
                   style={{
-                    fontSize: "15px",
+                    fontSize: "16.5px",
                     lineHeight: 1.8,
                     fontWeight: 400,
                     marginBottom: "24px",
@@ -373,7 +373,7 @@ function TabsSection({ locale, dict, events }: SectionProps) {
                 {featured.location && (
                   <div
                     style={{
-                      fontSize: "12px",
+                      fontSize: "13.5px",
                       color: "#5B5B5B",
                       display: "flex",
                       alignItems: "center",
@@ -388,7 +388,7 @@ function TabsSection({ locale, dict, events }: SectionProps) {
                 <Link
                   href={localizePath(`/events/${featured.slug}`, locale)}
                   style={{
-                    fontSize: "12px",
+                    fontSize: "13.5px",
                     letterSpacing: "0.08em",
                     textTransform: "uppercase",
                     fontWeight: 600,
@@ -448,7 +448,7 @@ function TabsSection({ locale, dict, events }: SectionProps) {
                 >
                   <span
                     style={{
-                      fontSize: "10px",
+                      fontSize: "12px",
                       letterSpacing: "0.12em",
                       textTransform: "uppercase",
                       color: "var(--theme-accent)",
@@ -458,7 +458,7 @@ function TabsSection({ locale, dict, events }: SectionProps) {
                   </span>
                   <span
                     className="font-mono"
-                    style={{ fontSize: "11px", color: "#5B5B5B", flexShrink: 0 }}
+                    style={{ fontSize: "12.5px", color: "#5B5B5B", flexShrink: 0 }}
                   >
                     {event.displayDate[locale]}
                   </span>
@@ -466,7 +466,7 @@ function TabsSection({ locale, dict, events }: SectionProps) {
                 <h3
                   className="font-serif"
                   style={{
-                    fontSize: "20px",
+                    fontSize: "22px",
                     fontWeight: 400,
                     lineHeight: 1.3,
                     marginBottom: "12px",
@@ -477,7 +477,7 @@ function TabsSection({ locale, dict, events }: SectionProps) {
                 </h3>
                 <p
                   style={{
-                    fontSize: "13px",
+                    fontSize: "15px",
                     lineHeight: 1.7,
                     fontWeight: 400,
                     color: "#333333",
@@ -524,13 +524,13 @@ function TabsSection({ locale, dict, events }: SectionProps) {
                       />
                     </div>
                     <div style={{ padding: "28px" }}>
-                      <div style={{ fontSize: "10px", letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--theme-accent)", marginBottom: "12px" }}>
+                      <div style={{ fontSize: "12px", letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--theme-accent)", marginBottom: "12px" }}>
                         {event.category[locale]} · {event.displayDate[locale]}
                       </div>
-                      <h3 className="font-serif" style={{ fontSize: "20px", fontWeight: 600, lineHeight: 1.3, marginBottom: "12px", color: "#232323" }}>
+                      <h3 className="font-serif" style={{ fontSize: "22px", fontWeight: 600, lineHeight: 1.3, marginBottom: "12px", color: "#232323" }}>
                         {event.title[locale]}
                       </h3>
-                      <p style={{ fontSize: "13px", lineHeight: 1.7, fontWeight: 400, color: "#333333" }}>
+                      <p style={{ fontSize: "14.5px", lineHeight: 1.7, fontWeight: 400, color: "#333333" }}>
                         {event.description[locale]}
                       </p>
                     </div>
@@ -557,7 +557,7 @@ function TabsSection({ locale, dict, events }: SectionProps) {
                   <div
                     className="font-serif"
                     style={{
-                      fontSize: "22px",
+                      fontSize: "24px",
                       fontWeight: 400,
                       color: "#232323",
                       marginBottom: "4px",
@@ -567,7 +567,7 @@ function TabsSection({ locale, dict, events }: SectionProps) {
                   </div>
                   <div
                     style={{
-                      fontSize: "12px",
+                      fontSize: "13.5px",
                       color: "#5B5B5B",
                       lineHeight: 1.5,
                     }}
@@ -579,7 +579,7 @@ function TabsSection({ locale, dict, events }: SectionProps) {
                   <div
                     className="font-mono"
                     style={{
-                      fontSize: "12px",
+                      fontSize: "13.5px",
                       color: "var(--theme-accent)",
                       letterSpacing: "0.06em",
                     }}
@@ -590,7 +590,7 @@ function TabsSection({ locale, dict, events }: SectionProps) {
                 <div className="lg:col-span-4">
                   <div
                     style={{
-                      fontSize: "14px",
+                      fontSize: "15.5px",
                       color: "#333333",
                       lineHeight: 1.7,
                       fontWeight: 400,
@@ -602,7 +602,7 @@ function TabsSection({ locale, dict, events }: SectionProps) {
                 <div className="lg:col-span-3">
                   <div
                     style={{
-                      fontSize: "13px",
+                      fontSize: "14.5px",
                       color: "#4A4A4A",
                       lineHeight: 1.7,
                       fontWeight: 500,
@@ -649,13 +649,13 @@ function TabsSection({ locale, dict, events }: SectionProps) {
                     />
                   </div>
                   <div style={{ padding: "28px" }}>
-                    <div style={{ fontSize: "10px", letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--theme-accent)", marginBottom: "12px" }}>
+                    <div style={{ fontSize: "12px", letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--theme-accent)", marginBottom: "12px" }}>
                       {event.category[locale]} · {event.displayDate[locale]}
                     </div>
-                    <h3 className="font-serif" style={{ fontSize: "20px", fontWeight: 600, lineHeight: 1.3, marginBottom: "12px", color: "#232323" }}>
+                    <h3 className="font-serif" style={{ fontSize: "22px", fontWeight: 600, lineHeight: 1.3, marginBottom: "12px", color: "#232323" }}>
                       {event.title[locale]}
                     </h3>
-                    <p style={{ fontSize: "13px", lineHeight: 1.7, fontWeight: 400, color: "#333333" }}>
+                    <p style={{ fontSize: "14.5px", lineHeight: 1.7, fontWeight: 400, color: "#333333" }}>
                       {event.description[locale]}
                     </p>
                   </div>
@@ -663,7 +663,7 @@ function TabsSection({ locale, dict, events }: SectionProps) {
               ))}
             </div>
           ) : (
-            <p style={{ fontSize: "15px", color: "#333333", fontWeight: 400, fontStyle: "italic" }}>
+            <p style={{ fontSize: "16.5px", color: "#333333", fontWeight: 400, fontStyle: "italic" }}>
               {dict.events.noEvents}
             </p>
           )
@@ -707,17 +707,17 @@ function TabsSection({ locale, dict, events }: SectionProps) {
                   </div>
                 )}
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", gap: "12px" }}>
-                  <span style={{ fontSize: "10px", letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--theme-accent)" }}>
+                  <span style={{ fontSize: "12px", letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--theme-accent)" }}>
                     {event.category[locale]}
                   </span>
-                  <span className="font-mono" style={{ fontSize: "11px", color: "#5B5B5B" }}>
+                  <span className="font-mono" style={{ fontSize: "12.5px", color: "#5B5B5B" }}>
                     {event.date[locale]}
                   </span>
                 </div>
-                <h3 className="font-serif" style={{ fontSize: "22px", fontWeight: 600, lineHeight: 1.3, marginBottom: "12px", color: "#232323" }}>
+                <h3 className="font-serif" style={{ fontSize: "24px", fontWeight: 600, lineHeight: 1.3, marginBottom: "12px", color: "#232323" }}>
                   {event.title[locale]}
                 </h3>
-                <p style={{ fontSize: "14px", lineHeight: 1.75, fontWeight: 400, color: "#333333", marginBottom: "20px" }}>
+                <p style={{ fontSize: "15.5px", lineHeight: 1.75, fontWeight: 400, color: "#333333", marginBottom: "20px" }}>
                   {event.description[locale]}
                 </p>
                 {/* A bespoke `status` is always something worth noticing, so
@@ -726,7 +726,7 @@ function TabsSection({ locale, dict, events }: SectionProps) {
                   <span
                     style={{
                       display: "inline-block",
-                      fontSize: "10px",
+                      fontSize: "12px",
                       letterSpacing: "0.1em",
                       textTransform: "uppercase",
                       padding: "5px 14px",
@@ -751,7 +751,7 @@ function TabsSection({ locale, dict, events }: SectionProps) {
                     <Link
                       href={localizePath(`/events/${event.slug}`, locale)}
                       style={{
-                        fontSize: "12px",
+                        fontSize: "13.5px",
                         letterSpacing: "0.08em",
                         textTransform: "uppercase",
                         fontWeight: 600,
@@ -849,7 +849,7 @@ function ImpactNumbers_IMPL({ locale, dict }: SectionProps) {
               </div>
               <div
                 style={{
-                  fontSize: "14px",
+                  fontSize: "15.5px",
                   fontWeight: 500,
                   color: "var(--theme-ivory)",
                   marginTop: "16px",
@@ -859,8 +859,8 @@ function ImpactNumbers_IMPL({ locale, dict }: SectionProps) {
               </div>
               <div
                 style={{
-                  fontSize: "12px",
-                  color: "rgba(247,245,240,0.35)",
+                  fontSize: "13.5px",
+                  color: "rgba(247,245,240,0.62)",
                   marginTop: "4px",
                   letterSpacing: "0.04em",
                 }}
@@ -919,7 +919,7 @@ function EventsCta({ locale, dict }: SectionProps) {
         <p
           className="fade-up"
           style={{
-            fontSize: "17px",
+            fontSize: "18.5px",
             lineHeight: 1.75,
             maxWidth: "480px",
             margin: "0 auto 48px",
@@ -941,7 +941,7 @@ function EventsCta({ locale, dict }: SectionProps) {
               backgroundColor: "var(--theme-accent)",
               color: "#F8F7F4",
               padding: "16px 48px",
-              fontSize: "12px",
+              fontSize: "13.5px",
               fontWeight: 600,
               letterSpacing: "0.1em",
               textTransform: "uppercase",
@@ -957,7 +957,7 @@ function EventsCta({ locale, dict }: SectionProps) {
               border: "1px solid rgba(35,35,35,0.25)",
               color: "#232323",
               padding: "16px 48px",
-              fontSize: "12px",
+              fontSize: "13.5px",
               fontWeight: 500,
               letterSpacing: "0.1em",
               textTransform: "uppercase",

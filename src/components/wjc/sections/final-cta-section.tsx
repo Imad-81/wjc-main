@@ -85,7 +85,7 @@ export default function FinalCtaSection({
         <p
           className="fade-up"
           style={{
-            fontSize: "17px",
+            fontSize: "18.5px",
             color: "rgba(247,245,240,0.88)",
             lineHeight: 1.75,
             maxWidth: "480px",
@@ -105,7 +105,7 @@ export default function FinalCtaSection({
               backgroundColor: "var(--theme-accent)",
               color: "#F7F5F0",
               padding: "16px 40px",
-              fontSize: "13px",
+              fontSize: "14px",
               fontWeight: 600,
               letterSpacing: "0.1em",
               textTransform: "uppercase",
@@ -121,7 +121,7 @@ export default function FinalCtaSection({
               border: "1px solid rgba(247,245,240,0.60)",
               color: "#F7F5F0",
               padding: "16px 40px",
-              fontSize: "13px",
+              fontSize: "14px",
               fontWeight: 600,
               letterSpacing: "0.1em",
               textTransform: "uppercase",

@@ -347,7 +347,7 @@ export default function Hero({
   locale: Locale
   dict: Dictionary
 }) {
-  const { season, seasonId } = useTheme()
+  const { seasonId } = useTheme()
   const cfg = VISUALS[seasonId]
 
   const sectionRef = useRef<HTMLElement>(null)
@@ -576,7 +576,7 @@ export default function Hero({
             <h1
               className="fade-up is-visible font-serif"
               style={{
-                fontSize: "clamp(28px, 4.2vw, 54px)",
+                fontSize: "clamp(34px, 4.6vw, 60px)",
                 fontWeight: 600,
                 lineHeight: 1.06,
                 letterSpacing: "-0.018em",
@@ -590,7 +590,7 @@ export default function Hero({
             <h1
               className="fade-up is-visible font-serif"
               style={{
-                fontSize: "clamp(28px, 4.2vw, 54px)",
+                fontSize: "clamp(34px, 4.6vw, 60px)",
                 fontWeight: 600,
                 lineHeight: 1.06,
                 letterSpacing: "-0.018em",
@@ -626,10 +626,10 @@ export default function Hero({
               <p
                 className="fade-up is-visible"
                 style={{
-                  fontSize: "15px",
+                  fontSize: "17px",
                   lineHeight: 1.7,
                   flex: "1 1 200px",
-                  maxWidth: "340px",
+                  maxWidth: "360px",
                   color: "#F5F2EE",
                   transitionDelay: "0.38s",
                   marginBottom: 0,
@@ -654,7 +654,7 @@ export default function Hero({
                     backgroundColor: cfg.accent,
                     color: "#FFFFFF",
                     padding: "15px 28px",
-                    fontSize: "12px",
+                    fontSize: "13.5px",
                     fontWeight: 600,
                     letterSpacing: "0.08em",
                     textTransform: "uppercase",
@@ -688,7 +688,7 @@ export default function Hero({
                     border: "1px solid rgba(245,242,238,0.65)",
                     color: "#FFFFFF",
                     padding: "15px 28px",
-                    fontSize: "12px",
+                    fontSize: "13.5px",
                     fontWeight: 600,
                     letterSpacing: "0.08em",
                     textTransform: "uppercase",
